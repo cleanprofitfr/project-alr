@@ -1,17 +1,18 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import "./App.css";
 
 const modules = [
-  ["dashboard", "Tablou de bord", "⌂"],
-  ["employees", "Angajați", "♙"],
-  ["teams", "Echipe", "♧"],
-  ["locations", "Locații", "⌖"],
-  ["schedule", "Program", "▦"],
-  ["missions", "Misiuni", "✓"],
-  ["absences", "Absențe", "◷"],
-  ["clients", "Clienți", "♧"],
-  ["quotes", "Devize", "▤"],
-  ["reports", "Rapoarte", "▥"],
+  ["dashboard", "Tableau de bord", "⌂"],
+  ["employees", "Employés", "♙"],
+  ["teams", "Équipes", "♧"],
+  ["locations", "Sites", "⌖"],
+  ["schedule", "Planning", "▦"],
+  ["missions", "Missions", "✓"],
+  ["absences", "Absences et retards", "◷"],
+  ["clients", "Clients", "♧"],
+  ["quotes", "Devis", "▤"],
+  ["reports", "Rapports", "▥"],
 ];
 
 export default function App() {
@@ -20,27 +21,65 @@ export default function App() {
 
   const current = modules.find((item) => item[0] === page);
 
+  useEffect(() => {
+    document.documentElement.lang = "fr-FR";
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  const navigateTo = (id) => {
+    setPage(id);
+    setMenuOpen(false);
+  };
+
   return (
-    <div className="app">
+    <div className="app" lang="fr-FR">
+
+      {menuOpen && (
+        <button
+          className="sidebar-overlay"
+          aria-label="Fermer le menu"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+
       <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
+
         <div className="brand">
-          <div className="logo">ALR</div>
-          <div>
-            <strong>Project ALR</strong>
-            <small>Business Management</small>
+          <div className="brand-info">
+            <div className="logo">ALR</div>
+            <div>
+              <strong>Project ALR</strong>
+              <small>Gestion des entreprises</small>
+            </div>
           </div>
+
+          <button
+            className="sidebar-close"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Fermer le menu"
+          >
+            ×
+          </button>
         </div>
 
-        <p className="menu-title">MENIU PRINCIPAL</p>
+        <p className="menu-title">MENU PRINCIPAL</p>
 
         {modules.map(([id, name, icon]) => (
           <button
             key={id}
             className={page === id ? "nav active" : "nav"}
-            onClick={() => {
-              setPage(id);
-              setMenuOpen(false);
-            }}
+            onClick={() => navigateTo(id)}
           >
             <span>{icon}</span>
             {name}
@@ -49,48 +88,59 @@ export default function App() {
       </aside>
 
       <main className="main">
+
         <header className="topbar">
           <button
             className="menu-button"
             onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Ouvrir le menu"
+            aria-expanded={menuOpen}
           >
             ☰
           </button>
+
           <h2>{current[1]}</h2>
+
           <div className="avatar">A</div>
         </header>
 
         <section className="content">
+
           <div className="welcome">
-            <p>SPAȚIUL FIRMEI</p>
-            <h1>Bine ai venit!</h1>
-            <span>Gestionează întreaga activitate într-un singur loc.</span>
+            <p>ESPACE ENTREPRISE</p>
+            <h1>Bienvenue !</h1>
+            <span>
+              Gérez toute votre activité depuis un seul endroit.
+            </span>
           </div>
 
           {page === "dashboard" ? (
             <>
-              <h3>Activitatea firmei</h3>
+              <h3>Activité de l'entreprise</h3>
 
               <div className="stats">
-                {["Angajați", "Locații", "Ture astăzi", "Misiuni"].map(
-                  (name) => (
-                    <div className="card" key={name}>
-                      <span>{name}</span>
-                      <strong>—</strong>
-                      <small>Datele vor apărea aici</small>
-                    </div>
-                  )
-                )}
+                {[
+                  "Employés",
+                  "Sites",
+                  "Interventions aujourd'hui",
+                  "Missions",
+                ].map((name) => (
+                  <div className="card" key={name}>
+                    <span>{name}</span>
+                    <strong>—</strong>
+                    <small>Les données apparaîtront ici</small>
+                  </div>
+                ))}
               </div>
 
-              <h3>Modulele platformei</h3>
+              <h3>Modules de la plateforme</h3>
 
               <div className="modules">
                 {modules.slice(1).map(([id, name, icon]) => (
                   <button
                     className="module"
                     key={id}
-                    onClick={() => setPage(id)}
+                    onClick={() => navigateTo(id)}
                   >
                     <span>{icon}</span>
                     {name}
@@ -102,12 +152,16 @@ export default function App() {
           ) : (
             <div className="card page-card">
               <h3>{current[1]}</h3>
-              <p>Acest modul va fi dezvoltat în etapa următoare.</p>
-              <button onClick={() => setPage("dashboard")}>
-                Înapoi la tabloul de bord
+              <p>
+                Ce module sera développé lors de la prochaine étape.
+              </p>
+
+              <button onClick={() => navigateTo("dashboard")}>
+                Retour au tableau de bord
               </button>
             </div>
           )}
+
         </section>
       </main>
     </div>

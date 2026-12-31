@@ -45,6 +45,7 @@ export default function App() {
   return (
     <div className="app" lang="fr-FR">
 
+      {/* OVERLAY */}
       {menuOpen && (
         <button
           className="sidebar-overlay"
@@ -53,6 +54,7 @@ export default function App() {
         />
       )}
 
+      {/* SIDEBAR */}
       <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
 
         <div className="brand">
@@ -87,9 +89,12 @@ export default function App() {
         ))}
       </aside>
 
+      {/* MAIN */}
       <main className="main">
 
         <header className="topbar">
+
+          {/* MENU BUTTON */}
           <button
             className="menu-button"
             onClick={() => setMenuOpen(!menuOpen)}
@@ -99,11 +104,26 @@ export default function App() {
             ☰
           </button>
 
+          {/* PAGE TITLE */}
           <h2>{current[1]}</h2>
 
+          {/* MODULE CLOSE BUTTON */}
+          {page !== "dashboard" && (
+            <button
+              className="module-close"
+              onClick={() => navigateTo("dashboard")}
+              aria-label="Retour au tableau de bord"
+              title="Retour au tableau de bord"
+            >
+              ×
+            </button>
+          )}
+
           <div className="avatar">A</div>
+
         </header>
 
+        {/* CONTENT */}
         <section className="content">
 
           <div className="welcome">
@@ -152,6 +172,7 @@ export default function App() {
           ) : (
             <div className="card page-card">
               <h3>{current[1]}</h3>
+
               <p>
                 Ce module sera développé lors de la prochaine étape.
               </p>

@@ -459,4 +459,28 @@ button {
     background: rgba(5, 18, 38, 0.55);
     cursor: pointer;
   }
+}/* MODULE CLOSE BUTTON */
+
+.module-close {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  border: 1px solid #e3eaf4;
+  border-radius: 10px;
+  background: #edf4ff;
+  color: #1769dc;
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.module-close:hover {
+  background: #dceaff;
+}
+
+.topbar .avatar {
+  margin-left: 12px;
 }

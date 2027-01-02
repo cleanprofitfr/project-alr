@@ -246,3 +246,22 @@ button { cursor: pointer; }
 .record-select { align-self: flex-start; padding: 4px 2px; flex: 0 0 auto; }
 .record-card { align-items: flex-start; }
 @media (max-width: 760px) { .bulk-select-label { min-height: 40px; } .record-select { padding-top: 10px; } }
+
+
+/* ALR refreshed interface — păstrează modulele și funcțiile existente */
+:root { --alr-blue:#1769dc; --alr-navy:#102747; --alr-red:#e53945; --alr-green:#15966a; --alr-orange:#e58a20; }
+.nav { min-height:47px; border-radius:12px; padding:11px 12px; gap:11px; }
+.nav .nav-icon { width:25px; flex:0 0 25px; font-size:19px; text-align:center; }
+.nav .nav-label { flex:1; width:auto; font-size:12px; text-align:left; }
+.notification-badge { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:#ef3948; color:#fff; font-size:10px; font-weight:800; box-shadow:0 0 0 2px #102747; }
+.topbar-notifications { position:relative; width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; border:1px solid #e4ebf4; border-radius:13px; background:#f5f8fd; color:#25496f; font-size:22px; transition:.2s ease; }
+.topbar-notifications:hover { background:#eaf2ff; border-color:#b9d3f5; }
+.topbar-notification-dot { position:absolute; top:-7px; right:-7px; min-width:19px; height:19px; display:grid; place-items:center; padding:0 5px; border:2px solid #fff; border-radius:999px; background:var(--alr-red); color:white; font-size:9px; font-weight:800; }
+.card, .record-card, .module { box-shadow:0 5px 18px rgba(25,55,92,.045); }
+.card { border-radius:16px; }
+.module { min-height:82px; border-radius:15px; }
+.primary-button { background:var(--alr-blue); }
+.danger-button { background:#fff0f1; color:#c62836; }
+.topbar { position:sticky; top:0; z-index:20; }
+@media (max-width:900px) { .topbar { gap:10px; } .topbar-notifications { width:39px; height:39px; flex-basis:39px; } .topbar .avatar { margin-left:0; } }
+@media (max-width:520px) { .topbar { padding:0 12px; gap:8px; } .topbar h2 { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .language-picker { max-width:88px; } .topbar-notifications { width:36px; height:36px; flex-basis:36px; font-size:19px; } .module-back { width:34px; height:34px; font-size:23px; } }

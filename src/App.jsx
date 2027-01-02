@@ -455,6 +455,7 @@ export default function App() {
   const [page, setPage] = useState("dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
   const [data, setData] = useState(readSaved);
+  const unreadCount = (data.notifications || []).filter((item) => item.status === "Necitită").length;
   const [companyProfile, setCompanyProfile] = useState(readCompanyProfile);
   const [profileForm, setProfileForm] = useState(readCompanyProfile);
   const [profileEditing, setProfileEditing] = useState(false);
@@ -992,7 +993,13 @@ export default function App() {
         <p className="menu-title">{t("MENU PRINCIPAL")}</p>
         {modules.map(([id, name, icon]) => (
           <button key={id} className={page === id ? "nav active" : "nav"} onClick={() => navigateTo(id)}>
-            <span>{icon}</span>{t(name)}
+            <span className="nav-icon">{icon}</span>
+            <span className="nav-label">{t(name)}</span>
+            {id === "notifications" && unreadCount > 0 && (
+              <span className="notification-badge" aria-label={`${unreadCount} notificări necitite`}>
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
           </button>
         ))}
         <div className="sidebar-bottom">
@@ -1007,6 +1014,10 @@ export default function App() {
           <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={translate(language, "Ouvrir le menu")} aria-expanded={menuOpen}>☰</button>
           <h2>{t(current[1])}</h2>
           {page !== "dashboard" && <button className="module-close module-back" onClick={() => navigateTo("dashboard")} aria-label={t("Retour au tableau de bord")} title={t("Retour au tableau de bord")}>←</button>}
+          <button className="topbar-notifications" onClick={() => navigateTo("notifications")} aria-label={`${t("Notificări")}${unreadCount ? `, ${unreadCount} ${t("necitite")}` : ""}`} title={t("Notificări")}>
+            <span aria-hidden="true">♧</span>
+            {unreadCount > 0 && <span className="topbar-notification-dot">{unreadCount > 9 ? "9+" : unreadCount}</span>}
+          </button>
           <label className="language-picker" title={t("Language")}>
             <span aria-hidden="true">🌐</span>
             <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}>

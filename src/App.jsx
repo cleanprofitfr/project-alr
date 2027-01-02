@@ -573,9 +573,79 @@ export default function App() {
       [page]: editing === "new"
         ? [...old[page], item]
         : old[page].map((x) => x.id === editing ? item : x),
+      ...(page === "missions" && editing === "new" && item.assignedTo ? {
+        notifications: [
+          ...(old.notifications || []),
+          {
+            id: makeId(), taskId: item.id, recipient: item.assignedTo,
+            title: "Solicitare de sarcină", responseStatus: "În așteptare",
+            message: `Ai primit sarcina „${item.title}” la ${item.location}, pentru data ${item.date || "nespecificată"}. Verifică detaliile și acceptă sau refuză.`,
+            date: item.date || today(), status: "Necitită", createdAt: new Date().toISOString(),
+          },
+        ],
+      } : {}),
     }));
     setEditing(null);
     setNotice(editing === "new" ? "Élément ajouté." : "Modifications enregistrées.");
+  };
+
+  const respondToTask = (notification, accepted) => {
+    const refusalReason = accepted ? "" : (window.prompt("De ce refuzi sarcina? Scrie motivul:", "Nu sunt disponibil") || "").trim();
+    if (!accepted && !refusalReason) return;
+    const task = data.missions.find((entry) => entry.id === notification.taskId);
+    if (!task) {
+      setNotice("Sarcina asociată solicitării nu mai există.");
+      return;
+    }
+    setData((old) => ({
+      ...old,
+      missions: accepted
+        ? old.missions.map((entry) => entry.id === task.id ? { ...entry, assignmentStatus: "Acceptată", status: entry.status || "À faire" } : entry)
+        : old.missions,
+      notifications: [
+        ...(old.notifications || []).map((entry) => entry.id === notification.id
+          ? { ...entry, responseStatus: accepted ? "Acceptată" : "Refuzată", refusalReason, status: "Citită", respondedAt: new Date().toISOString() }
+          : entry),
+        {
+          id: makeId(), taskId: task.id, recipient: "Administrator",
+          title: accepted ? "Sarcină acceptată" : "Sarcină refuzată",
+          message: accepted
+            ? `${notification.recipient} a acceptat sarcina „${task.title}”.`
+            : `${notification.recipient} a refuzat sarcina „${task.title}”. Motiv: ${refusalReason}. Alege alt angajat.`,
+          refusalReason, date: task.date || today(), status: "Necitită", createdAt: new Date().toISOString(),
+        },
+      ],
+    }));
+    setNotice(accepted ? "Ai acceptat sarcina." : "Refuzul a fost trimis administratorului.");
+  };
+
+  const reassignTask = (notification) => {
+    const employee = (window.prompt("Numele noului angajat pentru această sarcină:") || "").trim();
+    if (!employee) return;
+    const task = data.missions.find((entry) => entry.id === notification.taskId);
+    if (!task) return;
+    setData((old) => ({
+      ...old,
+      missions: old.missions.map((entry) => entry.id === task.id
+        ? { ...entry, assignedTo: employee, assignmentStatus: "În așteptarea răspunsului" }
+        : entry),
+      notifications: [
+        ...(old.notifications || []),
+        {
+          id: makeId(), taskId: task.id, recipient: employee,
+          title: "Solicitare de sarcină", responseStatus: "În așteptare",
+          message: `Administratorul te-a desemnat pentru sarcina „${task.title}” la ${task.location}. Acceptă sau refuză solicitarea.`,
+          date: task.date || today(), status: "Necitită", createdAt: new Date().toISOString(),
+        },
+        {
+          id: makeId(), taskId: task.id, recipient: "Administrator",
+          title: "Sarcină redistribuită",
+          message: `Sarcina „${task.title}” a fost propusă lui ${employee}. Se așteaptă răspunsul.`,
+          date: task.date || today(), status: "Necitită", createdAt: new Date().toISOString(),
+        },
+      ],
+    }));
+    setNotice(`Solicitarea a fost trimisă către ${employee}.`);
   };
 
   const updateAbsenceStatus = (item, status) => {
@@ -1220,6 +1290,12 @@ export default function App() {
                           <button className="secondary-button" onClick={() => restoreTrashItem(item)}>Restaurează</button>
                           <button className="danger-button" disabled={item.sourcePage === "invoices"} onClick={() => permanentlyDeleteTrashItem(item)}>{item.sourcePage === "invoices" ? "Protejat" : "Șterge definitiv"}</button>
                         </>}
+                        {page === "notifications" && item.title === "Solicitare de sarcină" && item.responseStatus === "În așteptare" && <div className="absence-actions">
+                          <button className="primary-button" onClick={() => respondToTask(item, true)}>Acceptă sarcina</button>
+                          <button className="danger-button" onClick={() => respondToTask(item, false)}>Refuză sarcina</button>
+                        </div>}
+                        {page === "notifications" && item.responseStatus && item.title === "Solicitare de sarcină" && item.responseStatus !== "În așteptare" && <span className="replacement-confirmed">Răspuns: {item.responseStatus}{item.refusalReason ? ` · Motiv: ${item.refusalReason}` : ""}</span>}
+                        {page === "notifications" && item.recipient === "Administrator" && item.title === "Sarcină refuzată" && item.taskId && <button className="primary-button" onClick={() => reassignTask(item)}>Alege alt angajat</button>}
                         {page === "notifications" && item.title === "Solicitare de înlocuire" && item.responseStatus === "În așteptare" && <div className="absence-actions">
                           <button className="primary-button" onClick={() => respondToReplacement(item, true)}>Acceptă tura</button>
                           <button className="danger-button" onClick={() => respondToReplacement(item, false)}>Refuză tura</button>

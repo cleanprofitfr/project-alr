@@ -126,10 +126,20 @@ const definitions = {
       ["date", "Date", "date", true],
       ["description", "Prestation", "textarea", true],
       ["amount", "Montant HT (€)", "number", true],
+      ["vatRate", "Taux de TVA", "select", true, ["20", "10", "5.5", "0"]],
+      ["companyName", "Nom de votre entreprise", "text"],
+      ["companyAddress", "Adresse de votre entreprise", "textarea"],
+      ["companyEmail", "E-mail de votre entreprise", "email"],
+      ["companyPhone", "Téléphone de votre entreprise", "tel"],
+      ["clientAddress", "Adresse du client", "textarea"],
       ["status", "Statut", "select", true, ["Brouillon", "Envoyé", "Accepté", "Refusé"]],
     ],
     summary: (x) => `${x.number} · ${x.client}`,
-    subtitle: (x) => `${x.amount || "0"} € HT · ${x.status || "Brouillon"}`,
+    subtitle: (x) => {
+      const rate = Number(x.vatRate ?? 20);
+      const ht = Number(x.amount || 0);
+      return `${ht.toFixed(2)} € HT · ${(ht * rate / 100).toFixed(2)} € TVA · ${(ht * (1 + rate / 100)).toFixed(2)} € TTC · ${x.status || "Brouillon"}`;
+    },
   },
   stock: {
     singular: "un article",
@@ -276,6 +286,52 @@ export default function App() {
     stockAlerts: data.stock.filter((x) => x.alert !== "" && x.alert != null && Number(x.quantity) <= Number(x.alert)).length,
   }), [data]);
 
+  const downloadQuotePdf = (quote) => {
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[char]));
+    const ht = Number(quote.amount || 0);
+    const rate = Number(quote.vatRate ?? 20);
+    const vat = ht * rate / 100;
+    const ttc = ht + vat;
+    const money = (value) => `${value.toFixed(2).replace(".", ",")} €`;
+    const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Devis ${escapeHtml(quote.number)}</title>
+      <style>
+        body{font-family:Arial,sans-serif;color:#172b4d;margin:38px;line-height:1.45}
+        .top{background:#123b70;color:#fff;padding:24px;border-radius:12px}
+        h1{margin:0 0 5px;font-size:27px}.muted{color:#718198}
+        .row{display:flex;justify-content:space-between;gap:25px;margin:28px 0}
+        .box{width:48%}.label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#718198}
+        table{width:100%;border-collapse:collapse;margin-top:30px}
+        th{background:#edf4ff;text-align:left;color:#173b68}
+        th,td{padding:13px;border-bottom:1px solid #e2e8f0}
+        .right{text-align:right}.totals{margin:25px 0 0 auto;width:300px}
+        .total{font-size:20px;font-weight:bold;color:#1769dc;border-top:2px solid #1769dc}
+        .footer{margin-top:55px;border-top:1px solid #dfe7f1;padding-top:15px;color:#718198;font-size:11px}
+        @media print{body{margin:18mm}.top{print-color-adjust:exact;-webkit-print-color-adjust:exact}th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+      </style></head><body>
+      <div class="top"><h1>${escapeHtml(quote.companyName || "Votre entreprise")}</h1>
+      <div>${escapeHtml(quote.companyAddress || "")}</div>
+      <div>${escapeHtml(quote.companyPhone || "")} ${escapeHtml(quote.companyEmail || "")}</div></div>
+      <div class="row"><div class="box"><div class="label">Devis</div><h2>${escapeHtml(quote.number)}</h2><div>Date : ${escapeHtml(quote.date)}</div><div>Statut : ${escapeHtml(quote.status)}</div></div>
+      <div class="box"><div class="label">Client</div><h2>${escapeHtml(quote.client)}</h2><div>${escapeHtml(quote.clientAddress || "")}</div></div></div>
+      <table><thead><tr><th>Prestation</th><th class="right">Montant HT</th></tr></thead>
+      <tbody><tr><td>${escapeHtml(quote.description)}</td><td class="right">${money(ht)}</td></tr></tbody></table>
+      <div class="totals"><table><tr><td>Total HT</td><td class="right">${money(ht)}</td></tr>
+      <tr><td>TVA (${rate.toString().replace(".", ",")} %)</td><td class="right">${money(vat)}</td></tr>
+      <tr class="total"><td>Total TTC</td><td class="right">${money(ttc)}</td></tr></table></div>
+      <div class="footer">Bon pour accord – Date et signature du client : ______________________________</div>
+      <script>window.onload=()=>window.print();</script></body></html>`;
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      setNotice("Autorisez les fenêtres pop-up pour télécharger le PDF.");
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+  };
+
   const exportData = () => {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -394,6 +450,7 @@ export default function App() {
                         </div>
                       </div>
                       <div className="record-actions">
+                        {page === "quotes" && <button className="primary-button" onClick={() => downloadQuotePdf(item)}>PDF</button>}
                         <button className="secondary-button" onClick={() => startEdit(item)}>Modifier</button>
                         <button className="danger-button" onClick={() => deleteItem(item)}>Supprimer</button>
                       </div>
@@ -421,6 +478,7 @@ export default function App() {
             <div className="form-grid">
               {definition.fields.map((field) => <Field key={field[0]} field={field} value={form[field[0]]} onChange={(key, value) => setForm((old) => ({ ...old, [key]: value }))} />)}
             </div>
+            {page === "quotes" && <p className="vat-note">Le taux de TVA est à sélectionner selon la situation fiscale applicable à votre entreprise et à la prestation.</p>}
             <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setEditing(null)}>Annuler</button><button type="submit" className="primary-button">Enregistrer</button></div>
           </form>
         </div>

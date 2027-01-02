@@ -143,3 +143,9 @@ button { cursor: pointer; }
 @media (max-width: 380px) {
   .modules { grid-template-columns: 1fr; }
 }
+
+.vat-note { margin: 14px 0 0; color: #718198; font-size: 11px; line-height: 1.5; }
+@media (max-width: 520px) {
+  .record-actions { flex-wrap: wrap; }
+  .record-actions button { min-width: 70px; }
+}

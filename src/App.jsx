@@ -189,6 +189,12 @@ const definitions = {
 const today = () => new Date().toISOString().slice(0, 10);
 const makeId = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
+function getCompanyInitials(name) {
+  const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "F";
+  return (words.length === 1 ? words[0].slice(0, 2) : `${words[0][0]}${words[1][0]}`).toUpperCase();
+}
+
 const emptyCompanyProfile = {
   name: "", siret: "", address: "", postalCode: "", city: "",
   phone: "", email: "", vatNumber: "", iban: "", logo: "",
@@ -301,6 +307,14 @@ const extraTranslations = {
 
 // ALR i18n completion: translations for remaining interface messages and labels.
 const alrTranslationCompletion = {
+  fr: { "Si aucune image de logo n'est ajoutée, ALR crée automatiquement un logo avec les initiales et le nom de votre entreprise. La couleur principale des documents est utilisée pour le personnaliser.": "Si aucune image de logo n'est ajoutée, ALR crée automatiquement un logo avec les initiales et le nom de votre entreprise. La couleur principale des documents est utilisée pour le personnaliser." },
+  ro: { "Si aucune image de logo n'est ajoutée, ALR crée automatiquement un logo avec les initiales et le nom de votre entreprise. La couleur principale des documents est utilisée pour le personnaliser.": "Dacă nu adaugi o imagine, ALR creează automat un logo din inițialele și numele firmei. Culoarea principală a documentelor este folosită pentru personalizare." },
+  en: { "Si aucune image de logo n'est ajoutée, ALR crée automatiquement un logo avec les initiales et le nom de votre entreprise. La couleur principale des documents est utilisée pour le personnaliser.": "If no logo image is uploaded, ALR automatically creates a logo using your company initials and name. The main document color is used to personalize it." },
+  de: { "Si aucune image de logo n'est ajoutée, ALR crée automatiquement un logo avec les initiales et le nom de votre entreprise. La couleur principale des documents est utilisée pour le personnaliser.": "Wenn kein Logo-Bild hochgeladen wird, erstellt ALR automatisch ein Logo aus den Initialen und dem Namen Ihres Unternehmens. Die Hauptfarbe der Dokumente wird zur Gestaltung verwendet." },
+  es: { "Si aucune image de logo n'est ajoutée, ALR crée automatiquement un logo avec les initiales et le nom de votre entreprise. La couleur principale des documents est utilisée pour le personnaliser.": "Si no se carga una imagen, ALR crea automáticamente un logotipo con las iniciales y el nombre de la empresa. Se utiliza el color principal de los documentos para personalizarlo." },
+  it: { "Si aucune image de logo n'est ajoutée, ALR crée automatiquement un logo avec les initiales et le nom de votre entreprise. La couleur principale des documents est utilisée pour le personnaliser.": "Se non viene caricata un'immagine, ALR crea automaticamente un logo con le iniziali e il nome dell'azienda. Per personalizzarlo viene utilizzato il colore principale dei documenti." },
+  pt: { "Si aucune image de logo n'est ajoutée, ALR crée automatiquement un logo avec les initiales et le nom de votre entreprise. La couleur principale des documents est utilisée pour le personnaliser.": "Se não for carregada uma imagem, o ALR cria automaticamente um logótipo com as iniciais e o nome da empresa. A cor principal dos documentos é utilizada para o personalizar." },
+
   ro: {
     "Project ALR":"Proiectul ALR", "ALR · Prototype":"ALR · Prototip", "SERVICES":"SERVICII", "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"Aceste informații sunt salvate momentan în memoria locală a acestui browser. Ele nu sunt încă sincronizate între mai multe dispozitive sau utilizatori.", "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"Logo-ul și datele de contact din profilul firmei vor fi incluse în PDF. Numărul este propus automat și poate fi modificat. Verificați cota TVA aplicabilă înainte de emitere.", "Fermer le menu":"Închide meniul", "Ouvrir le menu":"Deschide meniul", "Language":"Limbă", "Nom de l'entreprise":"Numele firmei", "Logo de l'entreprise":"Logo-ul firmei", "TVA intracommunautaire":"TVA intracomunitară", "Choisissez un logo de 2 Mo maximum.":"Alegeți un logo de maximum 2 MB.", "Aperçu du logo":"Previzualizare logo", "Retirer le logo":"Elimină logo-ul", "Impossible de lire une des photos.":"Una dintre fotografii nu a putut fi citită.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Maximum 4 fotografii. Acestea vor fi optimizate pentru documentul PDF.", "Retirer la photo":"Elimină fotografia", "Interventions aujourd'hui":"Intervenții astăzi", "Missions en cours":"Sarcini în desfășurare", "Veuillez remplir tous les champs obligatoires.":"Completați toate câmpurile obligatorii.", "Élément ajouté.":"Element adăugat.", "Modifications enregistrées.":"Modificările au fost salvate.", "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"Ștergeți acest element? Acțiunea este definitivă pe acest dispozitiv.", "Élément supprimé.":"Element șters.", "Profil de l'entreprise enregistré sur cet appareil.":"Profilul firmei a fost salvat pe acest dispozitiv.", "Sauvegarde téléchargée.":"Copia de siguranță a fost descărcată.", "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Copia de siguranță a fost importată, inclusiv profilul firmei dacă era prezent.", "Fichier de sauvegarde invalide.":"Fișier de backup invalid."
   },
@@ -356,7 +370,7 @@ function Field({ field, value, onChange, language = 'fr' }) {
               reader.readAsDataURL(file);
             }}
           />
-          {value && <img className="logo-preview" src={value} alt={translate(language, "Aperçu du logo")} />}
+          {value && <div style={{ width: "180px", height: "110px", maxWidth: "100%", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", border: "1px solid #dfe7f1", borderRadius: "10px", padding: "8px", background: "#fff" }}><img className="logo-preview" src={value} alt={translate(language, "Aperçu du logo")} style={{ display: "block", width: "auto", height: "auto", maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} /></div>}
           {value && <button type="button" className="secondary-button logo-remove" onClick={() => onChange(key, "")}>{translate(language, "Retirer le logo")}</button>}
         </>
       ) : type === "files" ? (
@@ -577,7 +591,7 @@ export default function App() {
         body{font-family:Arial,Helvetica,sans-serif;color:#172b4d;margin:0;padding:34px;background:#fff;line-height:1.45;font-size:12px}
         .document{max-width:900px;margin:0 auto}
         .brand-row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:22px;border-bottom:2px solid ${documentColor}}
-        .brand-logo{max-width:170px;max-height:92px;object-fit:contain;display:block}.alr-mark{width:170px;height:76px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;color:#1769dc}.alr-mark span{font-size:38px;line-height:1;font-weight:800;letter-spacing:2px}.alr-mark small{font-size:9px;letter-spacing:2px;font-weight:bold;color:#6b7d94}
+        .brand-logo{width:auto;height:auto;max-width:170px;max-height:92px;object-fit:contain;display:block;flex:0 0 auto}.generated-logo{width:170px;min-height:76px;display:flex;align-items:center;gap:10px;color:${documentColor};font-family:Arial,Helvetica,sans-serif}.generated-logo-mark{width:48px;height:48px;flex:0 0 48px;border:2px solid ${documentColor};border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;letter-spacing:-1px}.generated-logo-name{max-width:112px;font-size:15px;line-height:1.12;font-weight:800;overflow-wrap:anywhere}.generated-logo small{display:block;margin-top:4px;font-size:8px;letter-spacing:1.4px;color:#718096;font-weight:700}
         .company{margin-left:auto;text-align:right;color:#52647b;font-size:11px;line-height:1.65}
         .company strong{display:block;color:#173b68;font-size:18px;margin-bottom:3px}
         .document-title{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:25px 0 18px}
@@ -613,7 +627,7 @@ export default function App() {
         @media print{body{padding:0}.document{max-width:none}.brand-row{break-inside:avoid}.info-grid,.bottom-grid,.signature-grid{break-inside:avoid}.photo-grid img{break-inside:avoid}}
       </style></head><body><main class="document">
       <header class="brand-row">
-        ${companyLogo ? `<img class="brand-logo" src="${companyLogo}" alt="${doc("companyLogo")}">` : `<div class="alr-mark"><span>ALR</span><small>SERVICES</small></div>`}
+        ${companyLogo ? `<img class="brand-logo" src="${companyLogo}" alt="${doc("companyLogo")}">` : `<div class="generated-logo"><span class="generated-logo-mark">${escapeHtml(getCompanyInitials(companyName))}</span><span class="generated-logo-name">${escapeHtml(companyName)}<small>COMPANY</small></span></div>`}
         <div class="company">
           <strong>${escapeHtml(companyName)}</strong>
           ${escapeHtml(companyAddress)}<br>
@@ -683,8 +697,7 @@ export default function App() {
       <style>
         *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#172b4d;margin:0;padding:34px;background:#fff;line-height:1.45;font-size:12px}
         .document{max-width:900px;margin:0 auto}.brand-row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:22px;border-bottom:2px solid ${documentColor}}
-        .brand-logo{max-width:170px;max-height:92px;object-fit:contain;display:block}.alr-mark{width:170px;height:76px;display:flex;flex-direction:column;justify-content:center;color:#1769dc}
-        .alr-mark span{font-size:38px;line-height:1;font-weight:800;letter-spacing:2px}.alr-mark small{font-size:9px;letter-spacing:2px;font-weight:bold;color:#6b7d94}
+        .brand-logo{width:auto;height:auto;max-width:170px;max-height:92px;object-fit:contain;display:block;flex:0 0 auto}.generated-logo{width:170px;min-height:76px;display:flex;align-items:center;gap:10px;color:${documentColor};font-family:Arial,Helvetica,sans-serif}.generated-logo-mark{width:48px;height:48px;flex:0 0 48px;border:2px solid ${documentColor};border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;letter-spacing:-1px}.generated-logo-name{max-width:112px;font-size:15px;line-height:1.12;font-weight:800;overflow-wrap:anywhere}.generated-logo small{display:block;margin-top:4px;font-size:8px;letter-spacing:1.4px;color:#718096;font-weight:700}
         .company{margin-left:auto;text-align:right;color:#52647b;font-size:11px;line-height:1.65}.company strong{display:block;color:#173b68;font-size:18px;margin-bottom:3px}
         .title{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:25px 0 18px}h1{font-size:28px;letter-spacing:1px;color:#173b68;margin:0}
         .meta{text-align:right;color:#61738a;line-height:1.7}.pill{display:inline-block;padding:7px 12px;border-radius:20px;background:#edf4ff;color:#1769dc;font-weight:bold}
@@ -697,7 +710,7 @@ export default function App() {
         @page{size:A4;margin:12mm}@media print{body{padding:0}.document{max-width:none}.brand-row,.info,.payment{break-inside:avoid}}
       </style></head><body><main class="document">
       <header class="brand-row">
-        ${companyProfile.logo ? `<img class="brand-logo" src="${companyProfile.logo}" alt="${doc("companyLogo")}">` : `<div class="alr-mark"><span>ALR</span><small>SERVICES</small></div>`}
+        ${companyProfile.logo ? `<img class="brand-logo" src="${companyProfile.logo}" alt="${doc("companyLogo")}">` : `<div class="generated-logo"><span class="generated-logo-mark">${escapeHtml(getCompanyInitials(companyName))}</span><span class="generated-logo-name">${escapeHtml(companyName)}<small>COMPANY</small></span></div>`}
         <div class="company"><strong>${escapeHtml(companyName)}</strong>${escapeHtml(companyAddress)}<br>
           ${escapeHtml(companyProfile.phone || "")}${companyProfile.phone && companyProfile.email ? " · " : ""}${escapeHtml(companyProfile.email || "")}
           ${companyProfile.siret ? `<br>SIRET : ${escapeHtml(companyProfile.siret)}` : ""}${companyProfile.vatNumber ? `<br>TVA : ${escapeHtml(companyProfile.vatNumber)}` : ""}
@@ -898,6 +911,7 @@ export default function App() {
                       <Field key={field[0]} field={field} value={profileForm[field[0]]} onChange={(key, value) => setProfileForm((old) => ({ ...old, [key]: value }))} language={language} />
                     ))}
                   </div>
+                  <p className="vat-note">{t("Si aucune image de logo n'est ajoutée, ALR crée automatiquement un logo avec les initiales et le nom de votre entreprise. La couleur principale des documents est utilisée pour le personnaliser.")}</p>
                   <p className="vat-note">{t("Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.")}</p>
                   <div className="modal-actions">
                     <button type="button" className="secondary-button" onClick={() => setProfileEditing(false)}>{t("Annuler")}</button>
@@ -906,8 +920,8 @@ export default function App() {
                 </form>
               ) : (
                 <div className="profile-summary">
-                  <div className="profile-logo-box">
-                    {companyProfile.logo ? <img src={companyProfile.logo} alt={t("Logo de votre entreprise")} /> : <div className="alr-mark"><span>ALR</span><small>SERVICES</small></div>}
+                  <div className="profile-logo-box" style={{ width: "180px", height: "120px", maxWidth: "100%", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", padding: "10px", boxSizing: "border-box" }}>
+                    {companyProfile.logo ? <img src={companyProfile.logo} alt={t("Logo de votre entreprise")} style={{ display: "block", width: "auto", height: "auto", maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} /> : <div style={{ display: "flex", alignItems: "center", gap: "10px", maxWidth: "100%", color: /^#[0-9a-fA-F]{6}$/.test(companyProfile.documentColor || "") ? companyProfile.documentColor : "#1769dc" }}><span style={{ width: "48px", height: "48px", flex: "0 0 48px", border: `2px solid ${/^#[0-9a-fA-F]{6}$/.test(companyProfile.documentColor || "") ? companyProfile.documentColor : "#1769dc"}`, borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "17px", fontWeight: 800 }}>{getCompanyInitials(companyProfile.name)}</span><strong style={{ fontSize: "14px", overflowWrap: "anywhere" }}>{companyProfile.name || "Votre entreprise"}</strong></div>}
                   </div>
                   <div className="profile-details">
                     <h4>{companyProfile.name || t("Nom de l'entreprise non renseigné")}</h4>

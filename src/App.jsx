@@ -13,6 +13,7 @@ const modules = [
   ["quotes", "Devis", "▤"],
   ["stock", "Stock et matériel", "▣"],
   ["reports", "Rapports", "▥"],
+  ["company", "Profil de l'entreprise", "◉"],
 ];
 
 const emptyData = {
@@ -165,6 +166,19 @@ const definitions = {
 const today = () => new Date().toISOString().slice(0, 10);
 const makeId = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
+const emptyCompanyProfile = {
+  name: "", siret: "", address: "", postalCode: "", city: "",
+  phone: "", email: "", vatNumber: "", iban: "", logo: "",
+};
+
+function readCompanyProfile() {
+  try {
+    return { ...emptyCompanyProfile, ...JSON.parse(localStorage.getItem("alr-company-profile-v1") || "{}") };
+  } catch {
+    return { ...emptyCompanyProfile };
+  }
+}
+
 function readSaved() {
   try {
     const saved = JSON.parse(localStorage.getItem("alr-data-v1") || "{}");
@@ -265,6 +279,9 @@ export default function App() {
   const [page, setPage] = useState("dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
   const [data, setData] = useState(readSaved);
+  const [companyProfile, setCompanyProfile] = useState(readCompanyProfile);
+  const [profileForm, setProfileForm] = useState(readCompanyProfile);
+  const [profileEditing, setProfileEditing] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
   const [search, setSearch] = useState("");
@@ -290,6 +307,10 @@ export default function App() {
   }, [data]);
 
   useEffect(() => {
+    localStorage.setItem("alr-company-profile-v1", JSON.stringify(companyProfile));
+  }, [companyProfile]);
+
+  useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(""), 2800);
     return () => clearTimeout(timer);
@@ -299,6 +320,13 @@ export default function App() {
     setPage(id);
     setMenuOpen(false);
     setSearch("");
+  };
+
+  const saveCompanyProfile = (event) => {
+    event.preventDefault();
+    setCompanyProfile({ ...emptyCompanyProfile, ...profileForm });
+    setProfileEditing(false);
+    setNotice("Profil de l'entreprise enregistré sur cet appareil.");
   };
 
   const startAdd = () => {
@@ -379,6 +407,11 @@ export default function App() {
     const photosHtml = Array.isArray(quote.photos) && quote.photos.length
       ? `<section class="photos"><h2>Photos de la prestation</h2><div class="photo-grid">${quote.photos.map((photo, index) => `<img src="${photo}" alt="Photo ${index + 1}">`).join("")}</div></section>`
       : "";
+    const companyName = quote.companyName || companyProfile.name || "Votre entreprise";
+    const companyAddress = quote.companyAddress || [companyProfile.address, [companyProfile.postalCode, companyProfile.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    const companyPhone = quote.companyPhone || companyProfile.phone || "";
+    const companyEmail = quote.companyEmail || companyProfile.email || "";
+    const companyLogo = quote.companyLogo || companyProfile.logo || "";
     const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Devis ${escapeHtml(quote.number)}</title>
       <style>
         *{box-sizing:border-box}
@@ -421,11 +454,13 @@ export default function App() {
         @media print{body{padding:0}.document{max-width:none}.brand-row{break-inside:avoid}.info-grid,.bottom-grid,.signature-grid{break-inside:avoid}.photo-grid img{break-inside:avoid}}
       </style></head><body><main class="document">
       <header class="brand-row">
-        ${quote.companyLogo ? `<img class="brand-logo" src="${quote.companyLogo}" alt="Logo de l'entreprise">` : `<div class="alr-mark"><span>ALR</span><small>SERVICES</small></div>`}
+        ${companyLogo ? `<img class="brand-logo" src="${companyLogo}" alt="Logo de l'entreprise">` : `<div class="alr-mark"><span>ALR</span><small>SERVICES</small></div>`}
         <div class="company">
-          <strong>${escapeHtml(quote.companyName || "Votre entreprise")}</strong>
-          ${escapeHtml(quote.companyAddress || "")}<br>
-          ${escapeHtml(quote.companyPhone || "")}${quote.companyPhone && quote.companyEmail ? " · " : ""}${escapeHtml(quote.companyEmail || "")}
+          <strong>${escapeHtml(companyName)}</strong>
+          ${escapeHtml(companyAddress)}<br>
+          ${escapeHtml(companyPhone)}${companyPhone && companyEmail ? " · " : ""}${escapeHtml(companyEmail)}
+          ${companyProfile.siret ? `<br>SIRET : ${escapeHtml(companyProfile.siret)}` : ""}
+          ${companyProfile.vatNumber ? `<br>TVA : ${escapeHtml(companyProfile.vatNumber)}` : ""}
         </div>
       </header>
       <section class="document-title">
@@ -436,7 +471,7 @@ export default function App() {
       </section>
       <section class="info-grid">
         <div class="info-box"><div class="eyebrow">Client</div><strong>${escapeHtml(quote.client || "—")}</strong><p>${escapeHtml(quote.clientAddress || "")}</p></div>
-        <div class="info-box"><div class="eyebrow">Détail de la prestation</div><strong>${escapeHtml(quote.description || "—")}</strong><p>Prestation proposée par ${escapeHtml(quote.companyName || "votre entreprise")}</p></div>
+        <div class="info-box"><div class="eyebrow">Détail de la prestation</div><strong>${escapeHtml(quote.description || "—")}</strong><p>Prestation proposée par ${escapeHtml(companyName)}</p></div>
       </section>
       <table><thead><tr><th>Prestation</th><th class="right">Quantité</th><th class="right">Prix unitaire HT</th><th class="right">Montant HT</th></tr></thead>
       <tbody><tr><td>${escapeHtml(quote.description || "Prestation")}</td><td class="right">1</td><td class="right">${money(ht)}</td><td class="right">${money(ht)}</td></tr></tbody></table>
@@ -454,7 +489,7 @@ export default function App() {
         <div class="signature"><strong>Bon pour accord</strong><div>Date et signature du client :</div><div class="signature-line"></div></div>
         <div class="signature"><strong>Signature et cachet de l'entreprise</strong><div class="signature-line"></div></div>
       </section>
-      <div class="footer">${escapeHtml(quote.companyName || "ALR")} · Document généré avec ALR</div>
+      <div class="footer">${escapeHtml(companyName)} · Document généré avec ALR</div>
       <script>window.onload=()=>window.print();</script>
       </main></body></html>`;
     const printWindow = window.open("", "_blank");
@@ -563,6 +598,55 @@ export default function App() {
                 <p>{counts.absences} signalement(s) à examiner · {counts.stockAlerts} alerte(s) de stock.</p>
               </div>
             </>
+          ) : page === "company" ? (
+            <div className="company-profile card">
+              <div className="profile-heading">
+                <div>
+                  <h3>Profil de l'entreprise</h3>
+                  <p>Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.</p>
+                </div>
+                {!profileEditing && <button className="primary-button" onClick={() => { setProfileForm({ ...companyProfile }); setProfileEditing(true); }}>Modifier le profil</button>}
+              </div>
+              {profileEditing ? (
+                <form onSubmit={saveCompanyProfile}>
+                  <div className="profile-form-grid">
+                    {[
+                      ["name", "Nom de l'entreprise", "text", true],
+                      ["logo", "Logo de l'entreprise", "file"],
+                      ["siret", "SIRET", "text"],
+                      ["address", "Adresse", "textarea"],
+                      ["postalCode", "Code postal", "text"],
+                      ["city", "Ville", "text"],
+                      ["phone", "Téléphone", "tel"],
+                      ["email", "E-mail", "email"],
+                      ["vatNumber", "TVA intracommunautaire", "text"],
+                      ["iban", "IBAN", "text"],
+                    ].map((field) => (
+                      <Field key={field[0]} field={field} value={profileForm[field[0]]} onChange={(key, value) => setProfileForm((old) => ({ ...old, [key]: value }))} />
+                    ))}
+                  </div>
+                  <p className="vat-note">Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.</p>
+                  <div className="modal-actions">
+                    <button type="button" className="secondary-button" onClick={() => setProfileEditing(false)}>Annuler</button>
+                    <button type="submit" className="primary-button">Enregistrer le profil</button>
+                  </div>
+                </form>
+              ) : (
+                <div className="profile-summary">
+                  <div className="profile-logo-box">
+                    {companyProfile.logo ? <img src={companyProfile.logo} alt="Logo de l'entreprise" /> : <div className="alr-mark"><span>ALR</span><small>SERVICES</small></div>}
+                  </div>
+                  <div className="profile-details">
+                    <h4>{companyProfile.name || "Nom de l'entreprise non renseigné"}</h4>
+                    <p>{companyProfile.siret ? `SIRET : ${companyProfile.siret}` : "SIRET non renseigné"}</p>
+                    <p>{[companyProfile.address, companyProfile.postalCode, companyProfile.city].filter(Boolean).join(", ") || "Adresse non renseignée"}</p>
+                    <p>{[companyProfile.phone, companyProfile.email].filter(Boolean).join(" · ") || "Coordonnées non renseignées"}</p>
+                    <p>{companyProfile.vatNumber ? `TVA : ${companyProfile.vatNumber}` : "Numéro de TVA non renseigné"}</p>
+                    <p>{companyProfile.iban ? `IBAN : ${companyProfile.iban}` : "IBAN non renseigné"}</p>
+                  </div>
+                </div>
+              )}
+            </div>
           ) : definition ? (
             <>
               <div className="section-heading">

@@ -15,6 +15,7 @@ const modules = [
   ["stock", "Stock et matériel", "▣"],
   ["reports", "Rapports", "▥"],
   ["company", "Profil de l'entreprise", "◉"],
+  ["help", "Aide et informations légales", "ⓘ"],
 ];
 
 const emptyData = {
@@ -889,6 +890,30 @@ export default function App() {
                 <p>{counts.absences} {t("signalement(s) à examiner")} · {counts.stockAlerts} {t("alerte(s) de stock.")}</p>
               </div>
             </>
+          ) : page === "help" ? (
+            <div className="card page-card">
+              <div className="section-heading">
+                <div><h3>{t("Aide et informations légales")}</h3><p>{t("Retrouvez l’assistance et les informations relatives à l’utilisation de la plateforme ALR.")}</p></div>
+              </div>
+              <div className="report-grid">
+                {[
+                  ["Mentions légales", "Informations sur l’éditeur de la plateforme et l’hébergement. À compléter avant la mise en production."],
+                  ["Politique de confidentialité", "Informations sur les données personnelles, leurs usages, leur durée de conservation et les droits des personnes. À rédiger et vérifier."],
+                  ["Conditions générales d’utilisation (CGU)", "Règles d’accès et d’utilisation de la plateforme ALR. À rédiger et vérifier."],
+                  ["Conditions générales de vente (CGV)", "À publier si ALR propose des abonnements ou des services payants."],
+                  ["Cookies et traceurs", "Informations et choix relatifs aux cookies et traceurs, selon les technologies réellement utilisées."],
+                  ["Support technique", "Espace destiné aux demandes d’aide et au signalement des problèmes. Le canal de contact sera configuré avant le lancement."],
+                  ["Contact", "Coordonnées officielles d’ALR à renseigner avant la mise en production."],
+                  ["Centre d’aide", "Guides et réponses aux questions fréquentes. Les contenus seront ajoutés progressivement."]
+                ].map(([title, description]) => (
+                  <article className="report-tile" key={title}>
+                    <strong>{t(title)}</strong>
+                    <p>{t(description)}</p>
+                </article>
+                ))}
+              </div>
+              <p className="vat-note">{t("Important : ces rubriques sont des emplacements de préparation. Les textes juridiques, coordonnées et obligations applicables devront être complétés et vérifiés pour chaque pays avant le lancement commercial.")}</p>
+            </div>
           ) : page === "company" ? (
             <div className="company-profile card">
               <div className="profile-heading">

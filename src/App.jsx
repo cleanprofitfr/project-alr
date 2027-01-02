@@ -128,6 +128,8 @@ const definitions = {
       ["amount", "Montant HT (€)", "number", true],
       ["vatRate", "Taux de TVA", "select", true, ["20", "10", "5.5", "0"]],
       ["companyName", "Nom de votre entreprise", "text"],
+      ["companyLogo", "Logo de votre entreprise", "file"],
+      ["photos", "Photos à joindre au devis (max. 4)", "files"],
       ["companyAddress", "Adresse de votre entreprise", "textarea"],
       ["companyEmail", "E-mail de votre entreprise", "email"],
       ["companyPhone", "Téléphone de votre entreprise", "tel"],
@@ -181,7 +183,73 @@ function Field({ field, value, onChange }) {
   return (
     <label className="form-field" htmlFor={key}>
       <span>{label}{required ? " *" : ""}</span>
-      {type === "textarea" ? <textarea {...common} rows="3" /> :
+      {type === "file" ? (
+        <>
+          <input
+            id={key}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              if (file.size > 2 * 1024 * 1024) {
+                window.alert("Choisissez un logo de 2 Mo maximum.");
+                event.target.value = "";
+                return;
+              }
+              const reader = new FileReader();
+              reader.onload = () => onChange(key, reader.result);
+              reader.readAsDataURL(file);
+            }}
+          />
+          {value && <img className="logo-preview" src={value} alt="Aperçu du logo" />}
+          {value && <button type="button" className="secondary-button logo-remove" onClick={() => onChange(key, "")}>Retirer le logo</button>}
+        </>
+      ) : type === "files" ? (
+        <>
+          <input
+            id={key}
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(event) => {
+              const selected = Array.from(event.target.files || []).slice(0, 4);
+              if (!selected.length) return;
+              Promise.all(selected.map((file) => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = reject;
+                reader.onload = () => {
+                  const image = new Image();
+                  image.onerror = reject;
+                  image.onload = () => {
+                    const scale = Math.min(1, 1200 / Math.max(image.width, image.height));
+                    const canvas = document.createElement("canvas");
+                    canvas.width = Math.max(1, Math.round(image.width * scale));
+                    canvas.height = Math.max(1, Math.round(image.height * scale));
+                    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL("image/jpeg", 0.72));
+                  };
+                  image.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+              }))).then((photos) => onChange(key, photos))
+                .catch(() => window.alert("Impossible de lire une des photos."));
+              event.target.value = "";
+            }}
+          />
+          <small>Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.</small>
+          {Array.isArray(value) && value.length > 0 && (
+            <div className="photo-previews">
+              {value.map((photo, index) => (
+                <div className="photo-preview" key={index}>
+                  <img src={photo} alt={`Photo ${index + 1}`} />
+                  <button type="button" onClick={() => onChange(key, value.filter((_, i) => i !== index))} aria-label={`Retirer la photo ${index + 1}`}>×</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      ) : type === "textarea" ? <textarea {...common} rows="3" /> :
         type === "select" ? <select {...common}>
           <option value="">Sélectionner...</option>
           {(options || []).map((option) => <option key={option}>{option}</option>)}
@@ -310,13 +378,14 @@ export default function App() {
         .footer{margin-top:55px;border-top:1px solid #dfe7f1;padding-top:15px;color:#718198;font-size:11px}
         @media print{body{margin:18mm}.top{print-color-adjust:exact;-webkit-print-color-adjust:exact}th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
       </style></head><body>
-      <div class="top"><h1>${escapeHtml(quote.companyName || "Votre entreprise")}</h1>
+      <div class="top">${quote.companyLogo ? `<img src="${quote.companyLogo}" alt="Logo" style="max-width:130px;max-height:70px;object-fit:contain;display:block;margin-bottom:12px">` : ""}<h1>${escapeHtml(quote.companyName || "Votre entreprise")}</h1>
       <div>${escapeHtml(quote.companyAddress || "")}</div>
       <div>${escapeHtml(quote.companyPhone || "")} ${escapeHtml(quote.companyEmail || "")}</div></div>
       <div class="row"><div class="box"><div class="label">Devis</div><h2>${escapeHtml(quote.number)}</h2><div>Date : ${escapeHtml(quote.date)}</div><div>Statut : ${escapeHtml(quote.status)}</div></div>
       <div class="box"><div class="label">Client</div><h2>${escapeHtml(quote.client)}</h2><div>${escapeHtml(quote.clientAddress || "")}</div></div></div>
       <table><thead><tr><th>Prestation</th><th class="right">Montant HT</th></tr></thead>
       <tbody><tr><td>${escapeHtml(quote.description)}</td><td class="right">${money(ht)}</td></tr></tbody></table>
+      ${Array.isArray(quote.photos) && quote.photos.length ? `<h3 style="margin-top:32px;color:#173b68">Photos jointes</h3><div style="display:flex;flex-wrap:wrap;gap:12px">${quote.photos.map((photo, index) => `<img src="${photo}" alt="Photo ${index + 1}" style="width:46%;max-height:230px;object-fit:contain;border:1px solid #dfe7f1;border-radius:8px;padding:4px">`).join("")}</div>` : ""}
       <div class="totals"><table><tr><td>Total HT</td><td class="right">${money(ht)}</td></tr>
       <tr><td>TVA (${rate.toString().replace(".", ",")} %)</td><td class="right">${money(vat)}</td></tr>
       <tr class="total"><td>Total TTC</td><td class="right">${money(ttc)}</td></tr></table></div>

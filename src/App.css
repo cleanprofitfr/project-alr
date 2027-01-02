@@ -149,3 +149,11 @@ button { cursor: pointer; }
   .record-actions { flex-wrap: wrap; }
   .record-actions button { min-width: 70px; }
 }
+
+.logo-preview { display: block; max-width: 150px; max-height: 90px; object-fit: contain; margin-top: 10px; padding: 8px; border: 1px solid #e1e8f1; border-radius: 8px; background: #fff; }
+.logo-remove { align-self: flex-start; margin-top: 4px; }
+
+.photo-previews { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+.photo-preview { position: relative; width: 92px; height: 82px; }
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; border: 1px solid #dfe7f1; border-radius: 8px; }
+.photo-preview button { position: absolute; top: -7px; right: -7px; width: 23px; height: 23px; border: 0; border-radius: 50%; background: #c43d45; color: white; font-size: 17px; line-height: 1; }

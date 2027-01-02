@@ -582,60 +582,84 @@ export default function App() {
       setNotice("Acest angajat este deja înlocuitorul.");
       return;
     }
-    const oldReplacement = item.replacementEmployee || null;
     const conflicts = data.schedule.filter((slot) =>
       slot.date === item.date &&
       String(slot.employee || "").trim().toLowerCase() === replacement.trim().toLowerCase() &&
       !(slot.replacementFor === item.employee && slot.date === item.date)
     );
-    if (conflicts.length && !window.confirm(`${replacement} are deja ${conflicts.length} tură/ture în program în această zi. Verifică orele înainte să continui. Schimbi totuși înlocuitorul?`)) return;
+    if (conflicts.length && !window.confirm(`${replacement} are deja ${conflicts.length} tură/ture în program în această zi. Verifică orele înainte să continui. Trimiți totuși solicitarea?`)) return;
 
-    const historyEntry = {
-      from: oldReplacement,
-      to: replacement,
-      changedAt: new Date().toISOString(),
-    };
     const matchingSlots = data.schedule.filter((slot) =>
       slot.date === item.date && (
         String(slot.employee || "").trim().toLowerCase() === String(item.employee || "").trim().toLowerCase() ||
-        (slot.replacementFor === item.employee && (!oldReplacement || String(slot.employee || "").trim().toLowerCase() === oldReplacement.trim().toLowerCase()))
+        (slot.replacementFor === item.employee && (!item.replacementEmployee || String(slot.employee || "").trim().toLowerCase() === item.replacementEmployee.trim().toLowerCase()))
+      )
+    );
+    const requestId = makeId();
+    setData((old) => ({
+      ...old,
+      absences: old.absences.map((entry) => entry.id === item.id
+        ? { ...entry, proposedReplacement: replacement, replacementStatus: "În așteptarea răspunsului", replacementRequestId: requestId }
+        : entry),
+      notifications: [
+        ...(old.notifications || []),
+        {
+          id: requestId, absenceId: item.id, recipient: replacement,
+          title: "Solicitare de înlocuire", responseStatus: "În așteptare",
+          message: `Administratorul te propune ca înlocuitor pentru ${item.employee} la ${matchingSlots[0]?.location || "locația stabilită"}. Program propus: ${matchingSlots[0]?.start || "—"}${matchingSlots[0]?.end ? `–${matchingSlots[0].end}` : ""}. Acceptă sau refuză solicitarea.`,
+          date: item.date, status: "Necitită", createdAt: new Date().toISOString(),
+        },
+      ],
+    }));
+    setReplacementEditing((old) => ({ ...old, [item.id]: false }));
+    setNotice(`Solicitarea a fost trimisă către ${replacement}. Programul se actualizează după acceptare.`);
+  };
+
+  const respondToReplacement = (notification, accepted) => {
+    const absence = data.absences.find((entry) => entry.id === notification.absenceId);
+    if (!absence) {
+      setNotice("Absența asociată solicitării nu mai există.");
+      return;
+    }
+    const previousReplacement = absence.replacementEmployee || null;
+    const matchingSlots = data.schedule.filter((slot) =>
+      slot.date === absence.date && (
+        String(slot.employee || "").trim().toLowerCase() === String(absence.employee || "").trim().toLowerCase() ||
+        (slot.replacementFor === absence.employee && (!previousReplacement || String(slot.employee || "").trim().toLowerCase() === previousReplacement.trim().toLowerCase()))
       )
     );
     setData((old) => ({
       ...old,
-      absences: old.absences.map((entry) => entry.id === item.id
-        ? {
-            ...entry,
-            replacementEmployee: replacement,
-            replacementStatus: "Confirmat",
-            replacementAt: new Date().toISOString(),
-            replacementHistory: [...(entry.replacementHistory || []), historyEntry],
-          }
+      absences: old.absences.map((entry) => entry.id === absence.id
+        ? accepted
+          ? { ...entry, replacementEmployee: notification.recipient, proposedReplacement: "", replacementStatus: "Confirmat", replacementAt: new Date().toISOString(), replacementHistory: [...(entry.replacementHistory || []), { from: previousReplacement, to: notification.recipient, changedAt: new Date().toISOString() }] }
+          : { ...entry, proposedReplacement: "", replacementStatus: "Refuzat", replacementRequestId: "" }
         : entry),
-      schedule: old.schedule.map((slot) =>
-        slot.date === item.date && (
-          String(slot.employee || "").trim().toLowerCase() === String(item.employee || "").trim().toLowerCase() ||
-          (slot.replacementFor === item.employee && (!oldReplacement || String(slot.employee || "").trim().toLowerCase() === oldReplacement.trim().toLowerCase()))
-        ) ? { ...slot, employee: replacement, replacementFor: item.employee } : slot
-      ),
+      schedule: accepted ? old.schedule.map((slot) =>
+        slot.date === absence.date && (
+          String(slot.employee || "").trim().toLowerCase() === String(absence.employee || "").trim().toLowerCase() ||
+          (slot.replacementFor === absence.employee && (!previousReplacement || String(slot.employee || "").trim().toLowerCase() === previousReplacement.trim().toLowerCase()))
+        ) ? { ...slot, employee: notification.recipient, replacementFor: absence.employee } : slot
+      ) : old.schedule,
       notifications: [
-        ...(old.notifications || []),
+        ...old.notifications.map((entry) => entry.id === notification.id
+          ? { ...entry, responseStatus: accepted ? "Acceptată" : "Refuzată", status: "Citită", respondedAt: new Date().toISOString() }
+          : entry),
         {
-          id: makeId(), recipient: replacement, title: "Tură nouă repartizată",
-          message: `Ai fost repartizat(ă) în locul lui ${item.employee} la ${matchingSlots[0]?.location || "locația stabilită"}. Program: ${matchingSlots[0]?.start || "—"}${matchingSlots[0]?.end ? `–${matchingSlots[0].end}` : ""}. Verifică detaliile turei cu administratorul.`,
-          date: item.date, status: "Necitită", createdAt: new Date().toISOString(),
+          id: makeId(), recipient: "Administrator", title: accepted ? "Înlocuire acceptată" : "Înlocuire refuzată",
+          message: accepted
+            ? `${notification.recipient} a acceptat înlocuirea pentru absența lui ${absence.employee}. Programul a fost actualizat.`
+            : `${notification.recipient} a refuzat înlocuirea pentru absența lui ${absence.employee}. Alege alt angajat.`,
+          date: absence.date, status: "Necitită", createdAt: new Date().toISOString(),
         },
-        ...(oldReplacement ? [{
-          id: makeId(), recipient: oldReplacement, title: "Modificare repartizare",
-          message: `Nu mai ești repartizat(ă) ca înlocuitor pentru absența lui ${item.employee} din ${item.date}.`,
-          date: item.date, status: "Necitită", createdAt: new Date().toISOString(),
+        ...(accepted && previousReplacement ? [{
+          id: makeId(), recipient: previousReplacement, title: "Modificare repartizare",
+          message: `Nu mai ești repartizat(ă) ca înlocuitor pentru absența lui ${absence.employee} din ${absence.date}.`,
+          date: absence.date, status: "Necitită", createdAt: new Date().toISOString(),
         }] : []),
       ],
     }));
-    setReplacementEditing((old) => ({ ...old, [item.id]: false }));
-    setNotice(matchingSlots.length
-      ? `Înlocuitor actualizat: ${replacement}. Programul a fost actualizat.`
-      : `Înlocuitor actualizat: ${replacement}. Verifică și programul turei.`);
+    setNotice(accepted ? `Tura a fost acceptată de ${notification.recipient}, iar programul a fost actualizat.` : `${notification.recipient} a refuzat. Alege alt înlocuitor.`);
   };
 
   const deleteItem = (item) => {
@@ -1054,6 +1078,7 @@ export default function App() {
                           <div className="absence-status-row">
                             <span className={`absence-pill ${item.status === "Accepté" ? "approved" : item.status === "Refusé" ? "rejected" : "pending"}`}>{item.status || "À examiner"}</span>
                             {item.replacementEmployee && <span className="replacement-confirmed">Înlocuitor: {item.replacementEmployee}</span>}
+                            {item.proposedReplacement && <span className="replacement-confirmed">Solicitare trimisă către {item.proposedReplacement} · {item.replacementStatus || "În așteptare"}</span>}
                           </div>
                           {item.status === "À examiner" && (
                             <div className="absence-actions">
@@ -1061,7 +1086,8 @@ export default function App() {
                               <button className="danger-button" onClick={() => updateAbsenceStatus(item, "Refusé")}>Respinge</button>
                             </div>
                           )}
-                          {item.status === "Accepté" && item.replacementEmployee && !replacementEditing[item.id] && (
+                          {item.status === "Accepté" && item.proposedReplacement && <div className="replacement-change-row"><small>Solicitare trimisă către {item.proposedReplacement}. Programul se actualizează după acceptare.</small></div>}
+                          {item.status === "Accepté" && item.replacementEmployee && !item.proposedReplacement && !replacementEditing[item.id] && (
                             <div className="replacement-change-row">
                               <small>Înlocuitor repartizat. Poți schimba persoana dacă se modifică situația.</small>
                               <button className="secondary-button" onClick={() => {
@@ -1070,7 +1096,7 @@ export default function App() {
                               }}>Schimbă înlocuitorul</button>
                             </div>
                           )}
-                          {item.status === "Accepté" && (!item.replacementEmployee || replacementEditing[item.id]) && (
+                          {item.status === "Accepté" && ((!item.replacementEmployee && !item.proposedReplacement) || replacementEditing[item.id]) && (
                             <div className="replacement-panel">
                               <label htmlFor={`replacement-${item.id}`}>{item.replacementEmployee ? "Alege noul înlocuitor" : "Alege înlocuitorul"}</label>
                               <select id={`replacement-${item.id}`} value={replacementChoices[item.id] || ""} onChange={(event) => setReplacementChoices((old) => ({ ...old, [item.id]: event.target.value }))}>
@@ -1090,6 +1116,11 @@ export default function App() {
                         </div>
                       )}
                       <div className="record-actions">
+                        {page === "notifications" && item.title === "Solicitare de înlocuire" && item.responseStatus === "În așteptare" && <div className="absence-actions">
+                          <button className="primary-button" onClick={() => respondToReplacement(item, true)}>Acceptă tura</button>
+                          <button className="danger-button" onClick={() => respondToReplacement(item, false)}>Refuză tura</button>
+                        </div>}
+                        {page === "notifications" && item.responseStatus && item.responseStatus !== "În așteptare" && <span className="replacement-confirmed">Răspuns: {item.responseStatus}</span>}
                         {page === "notifications" && item.status === "Necitită" && <button className="secondary-button" onClick={() => setData((old) => ({ ...old, notifications: old.notifications.map((n) => n.id === item.id ? { ...n, status: "Citită" } : n) }))}>Marchează citită</button>}
                         {page !== "notifications" && page === "quotes" && <button className="primary-button" onClick={() => downloadQuotePdf(item)}>PDF</button>}
                         {page !== "notifications" && page === "invoices" && <button className="primary-button" onClick={() => downloadInvoicePdf(item)}>PDF</button>}

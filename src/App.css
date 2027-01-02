@@ -496,3 +496,7 @@ button { cursor: pointer; }
     font-size: 27px;
   }
 }
+
+
+/* ALR V3.5 — notifications live only in the bottom navigation */
+.topbar-notifications { display: none !important; }

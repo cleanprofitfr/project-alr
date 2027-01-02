@@ -1013,10 +1013,6 @@ export default function App() {
         <header className="topbar">
           <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={translate(language, "Ouvrir le menu")} aria-expanded={menuOpen}>☰</button>
           <h2>{t(current[1])}</h2>
-          <button className="topbar-notifications" onClick={() => navigateTo("notifications")} aria-label={`${t("Notificări")}${unreadCount ? `, ${unreadCount} ${t("necitite")}` : ""}`} title={t("Notificări")}>
-            <span className="bell-icon" aria-hidden="true">🔔</span>
-            {unreadCount > 0 && <span className="topbar-notification-dot">{unreadCount > 9 ? "9+" : unreadCount}</span>}
-          </button>
           <label className="language-picker" title={t("Language")}>
             <span aria-hidden="true">🌐</span>
             <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}>

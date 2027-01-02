@@ -623,6 +623,8 @@ export default function App() {
   };
 
   const respondToReplacement = (notification, accepted) => {
+    const refusalReason = accepted ? "" : (window.prompt("De ce refuzi această înlocuire? Alege/descrie motivul:", "Nu sunt disponibil") || "Motiv neprecizat").trim();
+    if (!accepted && !refusalReason) return;
     const absence = data.absences.find((entry) => entry.id === notification.absenceId);
     if (!absence) {
       setNotice("Absența asociată solicitării nu mai există.");
@@ -650,13 +652,14 @@ export default function App() {
       ) : old.schedule,
       notifications: [
         ...old.notifications.map((entry) => entry.id === notification.id
-          ? { ...entry, responseStatus: accepted ? "Acceptată" : "Refuzată", status: "Citită", respondedAt: new Date().toISOString() }
+          ? { ...entry, responseStatus: accepted ? "Acceptată" : "Refuzată", refusalReason: accepted ? "" : refusalReason, status: "Citită", respondedAt: new Date().toISOString() }
           : entry),
         {
           id: makeId(), recipient: "Administrator", title: accepted ? "Înlocuire acceptată" : "Înlocuire refuzată",
           message: accepted
             ? `${notification.recipient} a acceptat înlocuirea pentru absența lui ${absence.employee}. Programul a fost actualizat.`
-            : `${notification.recipient} a refuzat înlocuirea pentru absența lui ${absence.employee}. Alege alt angajat.`,
+            : `${notification.recipient} a refuzat înlocuirea pentru absența lui ${absence.employee}. Motiv: ${refusalReason}. Alege alt angajat.`,
+          absenceId: absence.id, refusalReason: accepted ? "" : refusalReason,
           date: absence.date, status: "Necitită", createdAt: new Date().toISOString(),
         },
         ...(accepted && previousReplacement ? [{
@@ -1175,7 +1178,8 @@ export default function App() {
                           <button className="primary-button" onClick={() => respondToReplacement(item, true)}>Acceptă tura</button>
                           <button className="danger-button" onClick={() => respondToReplacement(item, false)}>Refuză tura</button>
                         </div>}
-                        {page === "notifications" && item.responseStatus && item.responseStatus !== "În așteptare" && <span className="replacement-confirmed">Răspuns: {item.responseStatus}</span>}
+                        {page === "notifications" && item.responseStatus && item.responseStatus !== "În așteptare" && <span className="replacement-confirmed">Răspuns: {item.responseStatus}{item.refusalReason ? ` · Motiv: ${item.refusalReason}` : ""}</span>}
+                        {page === "notifications" && item.recipient === "Administrator" && item.title === "Înlocuire refuzată" && item.absenceId && <button className="primary-button" onClick={() => { setPage("absences"); setNotice("Alege alt angajat din cererea de absență respinsă."); }}>Alege alt angajat</button>}
                         {page === "notifications" && item.status === "Necitită" && <button className="secondary-button" onClick={() => setData((old) => ({ ...old, notifications: old.notifications.map((n) => n.id === item.id ? { ...n, status: "Citită" } : n) }))}>Marchează citită</button>}
                         {page === "notifications" && <button className="danger-button" onClick={() => { if (window.confirm("Muți notificarea în Coșul de gunoi?")) setData((old) => ({ ...old, notifications: old.notifications.filter((n) => n.id !== item.id), trash: [...(old.trash || []), moveToTrash("notifications", item)] })); }}>Mută în coș</button>}
                         {page !== "notifications" && page === "quotes" && <button className="primary-button" onClick={() => downloadQuotePdf(item)}>PDF</button>}

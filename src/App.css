@@ -191,3 +191,28 @@ button { cursor: pointer; }
 .replacement-panel small, .absence-help { color: #738198; font-size: 12px; }
 .absence-help { margin: 8px 0 0; }
 @media (max-width: 560px) { .replacement-panel { grid-template-columns: 1fr; } .replacement-panel label, .replacement-panel small { grid-column: auto; } .replacement-panel button { width: 100%; } .absence-actions button { flex: 1; } }
+
+/* Fixed floating back button on mobile and desktop */
+.module-back {
+  position: fixed !important;
+  right: 28px !important;
+  bottom: 28px !important;
+  z-index: 55 !important;
+  width: 64px !important;
+  height: 64px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #1769dc !important;
+  color: #fff !important;
+  box-shadow: 0 8px 24px #1769dc45 !important;
+  font-size: 30px !important;
+}
+
+@media (max-width: 760px) {
+  .module-back {
+    right: 20px !important;
+    bottom: 22px !important;
+    width: 58px !important;
+    height: 58px !important;
+  }
+}

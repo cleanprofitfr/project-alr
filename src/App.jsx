@@ -134,6 +134,8 @@ const definitions = {
       ["companyEmail", "E-mail de votre entreprise", "email"],
       ["companyPhone", "Téléphone de votre entreprise", "tel"],
       ["clientAddress", "Adresse du client", "textarea"],
+      ["paymentTerms", "Conditions de paiement", "text"],
+      ["validity", "Validité du devis", "text"],
       ["status", "Statut", "select", true, ["Brouillon", "Envoyé", "Accepté", "Refusé"]],
     ],
     summary: (x) => `${x.number} · ${x.client}`,
@@ -363,32 +365,87 @@ export default function App() {
     const vat = ht * rate / 100;
     const ttc = ht + vat;
     const money = (value) => `${value.toFixed(2).replace(".", ",")} €`;
+    const photosHtml = Array.isArray(quote.photos) && quote.photos.length
+      ? `<section class="photos"><h2>Photos de la prestation</h2><div class="photo-grid">${quote.photos.map((photo, index) => `<img src="${photo}" alt="Photo ${index + 1}">`).join("")}</div></section>`
+      : "";
     const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Devis ${escapeHtml(quote.number)}</title>
       <style>
-        body{font-family:Arial,sans-serif;color:#172b4d;margin:38px;line-height:1.45}
-        
-        h1{margin:0 0 5px;font-size:27px}.muted{color:#718198}
-        .row{display:flex;justify-content:space-between;gap:25px;margin:28px 0}
-        .box{width:48%}.label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#718198}
-        table{width:100%;border-collapse:collapse;margin-top:30px}
-        th{background:#edf4ff;text-align:left;color:#173b68}
-        th,td{padding:13px;border-bottom:1px solid #e2e8f0}
-        .right{text-align:right}.totals{margin:25px 0 0 auto;width:300px}
-        .total{font-size:20px;font-weight:bold;color:#1769dc;border-top:2px solid #1769dc}
-        .footer{margin-top:55px;border-top:1px solid #dfe7f1;padding-top:15px;color:#718198;font-size:11px}
-        @media print{body{margin:18mm}th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
-      </style></head><body>
-      ${quote.companyLogo ? `<div style="display:flex;justify-content:flex-end;align-items:center;margin:0 0 24px"><img src="${quote.companyLogo}" alt="Logo de l'entreprise" style="max-width:170px;max-height:95px;object-fit:contain;background:transparent"></div>` : ""}
-      <div class="row"><div class="box"><div class="label">Devis</div><h2>${escapeHtml(quote.number)}</h2><div>Date : ${escapeHtml(quote.date)}</div><div>Statut : ${escapeHtml(quote.status)}</div></div>
-      <div class="box"><div class="label">Client</div><h2>${escapeHtml(quote.client)}</h2><div>${escapeHtml(quote.clientAddress || "")}</div></div></div>
-      <table><thead><tr><th>Prestation</th><th class="right">Montant HT</th></tr></thead>
-      <tbody><tr><td>${escapeHtml(quote.description)}</td><td class="right">${money(ht)}</td></tr></tbody></table>
-      ${Array.isArray(quote.photos) && quote.photos.length ? `<h3 style="margin-top:32px;color:#173b68">Photos jointes</h3><div style="display:flex;flex-wrap:wrap;gap:12px">${quote.photos.map((photo, index) => `<img src="${photo}" alt="Photo ${index + 1}" style="width:46%;max-height:230px;object-fit:contain;border:1px solid #dfe7f1;border-radius:8px;padding:4px">`).join("")}</div>` : ""}
-      <div class="totals"><table><tr><td>Total HT</td><td class="right">${money(ht)}</td></tr>
-      <tr><td>TVA (${rate.toString().replace(".", ",")} %)</td><td class="right">${money(vat)}</td></tr>
-      <tr class="total"><td>Total TTC</td><td class="right">${money(ttc)}</td></tr></table></div>
-      <div class="footer">Bon pour accord – Date et signature du client : ______________________________</div>
-      <script>window.onload=()=>window.print();</script></body></html>`;
+        *{box-sizing:border-box}
+        body{font-family:Arial,Helvetica,sans-serif;color:#172b4d;margin:0;padding:34px;background:#fff;line-height:1.45;font-size:12px}
+        .document{max-width:900px;margin:0 auto}
+        .brand-row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:22px;border-bottom:2px solid #1769dc}
+        .brand-logo{max-width:170px;max-height:92px;object-fit:contain;display:block}
+        .company{margin-left:auto;text-align:right;color:#52647b;font-size:11px;line-height:1.65}
+        .company strong{display:block;color:#173b68;font-size:18px;margin-bottom:3px}
+        .document-title{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:25px 0 18px}
+        h1{font-size:28px;letter-spacing:1px;color:#173b68;margin:0}
+        .quote-meta{text-align:right;color:#61738a;line-height:1.7}
+        .quote-number{display:inline-block;padding:7px 12px;border-radius:20px;background:#edf4ff;color:#1769dc;font-weight:bold}
+        .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 24px}
+        .info-box{padding:15px 16px;border:1px solid #dfe7f1;border-radius:10px;min-height:88px}
+        .eyebrow{font-size:9px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#7a8ba1;margin-bottom:8px}
+        .info-box strong{display:block;font-size:14px;color:#173b68;margin-bottom:5px}
+        .info-box p{margin:2px 0;color:#52647b;white-space:pre-line}
+        table{width:100%;border-collapse:collapse;margin:18px 0}
+        th{background:#edf4ff;color:#173b68;text-align:left;font-size:11px}
+        th,td{padding:12px 11px;border-bottom:1px solid #e1e8f1}
+        .right{text-align:right}
+        .photos{margin:25px 0}
+        .photos h2{font-size:14px;color:#173b68;margin:0 0 12px}
+        .photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+        .photo-grid img{width:100%;height:175px;object-fit:contain;border:1px solid #dfe7f1;border-radius:8px;padding:4px}
+        .totals-wrap{display:flex;justify-content:flex-end;margin:18px 0}
+        .totals{width:310px;margin:0}
+        .totals td{padding:9px 10px}
+        .grand-total td{background:#1769dc;color:#fff;font-size:16px;font-weight:bold;border:0}
+        .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:25px;padding-top:18px;border-top:1px solid #dfe7f1}
+        .bottom-grid h2{font-size:12px;color:#173b68;margin:0 0 8px}
+        .bottom-grid p{margin:3px 0;color:#52647b}
+        .signature-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:25px}
+        .signature{border:1px solid #d8e1ed;border-radius:9px;padding:12px;min-height:105px}
+        .signature strong{display:block;color:#173b68;margin-bottom:8px}
+        .signature-line{height:55px;border-bottom:1px solid #aebaca}
+        .footer{margin-top:20px;text-align:center;color:#8a98a9;font-size:9px}
+        @page{size:A4;margin:12mm}
+        @media print{body{padding:0}.document{max-width:none}.brand-row{break-inside:avoid}.info-grid,.bottom-grid,.signature-grid{break-inside:avoid}.photo-grid img{break-inside:avoid}}
+      </style></head><body><main class="document">
+      <header class="brand-row">
+        ${quote.companyLogo ? `<img class="brand-logo" src="${quote.companyLogo}" alt="Logo de l'entreprise">` : `<div><strong style="font-size:23px;color:#1769dc">ALR</strong></div>`}
+        <div class="company">
+          <strong>${escapeHtml(quote.companyName || "Votre entreprise")}</strong>
+          ${escapeHtml(quote.companyAddress || "")}<br>
+          ${escapeHtml(quote.companyPhone || "")}${quote.companyPhone && quote.companyEmail ? " · " : ""}${escapeHtml(quote.companyEmail || "")}
+        </div>
+      </header>
+      <section class="document-title">
+        <h1>DEVIS</h1>
+        <div class="quote-meta"><span class="quote-number">N° ${escapeHtml(quote.number || "—")}</span><br>
+          Date : ${escapeHtml(quote.date || "—")}<br>Statut : ${escapeHtml(quote.status || "Brouillon")}
+        </div>
+      </section>
+      <section class="info-grid">
+        <div class="info-box"><div class="eyebrow">Client</div><strong>${escapeHtml(quote.client || "—")}</strong><p>${escapeHtml(quote.clientAddress || "")}</p></div>
+        <div class="info-box"><div class="eyebrow">Détail de la prestation</div><strong>${escapeHtml(quote.description || "—")}</strong><p>Prestation proposée par ${escapeHtml(quote.companyName || "votre entreprise")}</p></div>
+      </section>
+      <table><thead><tr><th>Prestation</th><th class="right">Quantité</th><th class="right">Prix unitaire HT</th><th class="right">Montant HT</th></tr></thead>
+      <tbody><tr><td>${escapeHtml(quote.description || "Prestation")}</td><td class="right">1</td><td class="right">${money(ht)}</td><td class="right">${money(ht)}</td></tr></tbody></table>
+      ${photosHtml}
+      <section class="totals-wrap"><table class="totals">
+        <tr><td>Total HT</td><td class="right">${money(ht)}</td></tr>
+        <tr><td>TVA (${rate.toString().replace(".", ",")} %)</td><td class="right">${money(vat)}</td></tr>
+        <tr class="grand-total"><td>Total TTC</td><td class="right">${money(ttc)}</td></tr>
+      </table></section>
+      <section class="bottom-grid">
+        <div><h2>Conditions de paiement</h2><p>${escapeHtml(quote.paymentTerms || "Modalités de paiement à convenir.")}</p></div>
+        <div><h2>Informations complémentaires</h2><p>Devis valable ${escapeHtml(quote.validity || "30 jours")} à compter de sa date d'émission.</p><p>Les prestations seront réalisées selon les modalités convenues avec le client.</p></div>
+      </section>
+      <section class="signature-grid">
+        <div class="signature"><strong>Bon pour accord</strong><div>Date et signature du client :</div><div class="signature-line"></div></div>
+        <div class="signature"><strong>Signature et cachet de l'entreprise</strong><div class="signature-line"></div></div>
+      </section>
+      <div class="footer">${escapeHtml(quote.companyName || "ALR")} · Document généré avec ALR</div>
+      <script>window.onload=()=>window.print();</script>
+      </main></body></html>`;
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
       setNotice("Autorisez les fenêtres pop-up pour télécharger le PDF.");

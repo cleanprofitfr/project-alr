@@ -1336,7 +1336,7 @@ export default function App() {
         <div className="alr-auth-card">
           <div className="alr-auth-logo">ALR</div>
           <h1>Conexiunea Supabase nu este configurată</h1>
-          <p>Adaugă VITE_SUPABASE_URL și VITE_SUPABASE_ANON_KEY în variabilele de mediu ale proiectului Vercel, apoi redeploy.</p>
+          <p>Adaugă VITE_SUPABASE_URL și VITE_SUPABASE_ANON_KEY (sau VITE_SUPABASE_PUBLISHABLE_KEY) în variabilele de mediu ale proiectului Vercel, apoi redeploy.</p>
         </div>
       </div>
     );

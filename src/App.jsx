@@ -210,7 +210,11 @@ function readSaved() {
   }
 }
 
-function Field({ field, value, onChange }) {
+const translations = {"ro": {"Tableau de bord": "Panou de control", "Employés": "Angajați", "Équipes": "Echipe", "Sites": "Locații", "Planning": "Program", "Missions": "Sarcini", "Absences et retards": "Absențe și întârzieri", "Clients": "Clienți", "Devis": "Devize", "Factures": "Facturi", "Stock et matériel": "Stoc și echipamente", "Rapports": "Rapoarte", "Profil de l'entreprise": "Profilul firmei", "Gestion des entreprises": "Administrarea firmelor", "MENU PRINCIPAL": "MENIU PRINCIPAL", "Exporter les données": "Exportă datele", "Importer une sauvegarde": "Importă backup", "ESPACE ENTREPRISE": "SPAȚIU FIRMĂ", "Bienvenue !": "Bine ai venit!", "Gérez toute votre activité depuis un seul endroit.": "Gestionează întreaga activitate dintr-un singur loc.", "Activité de l'entreprise": "Activitatea firmei", "Modules de la plateforme": "Modulele platformei", "Suivi rapide": "Prezentare rapidă", "Modifier le profil": "Modifică profilul", "Annuler": "Anulează", "Enregistrer le profil": "Salvează profilul", "Gérez les informations et suivez leur évolution.": "Gestionează informațiile și urmărește evoluția lor.", "Ajouter": "Adaugă", "Rechercher...": "Caută...", "Modifier": "Modifică", "Supprimer": "Șterge", "Enregistrer": "Salvează", "Aucun élément pour le moment": "Niciun element momentan", "Ajoutez votre premier élément pour commencer à utiliser ce module.": "Adaugă primul element pentru a începe să folosești acest modul.", "Prénom": "Prenume", "Nom": "Nume", "Téléphone": "Telefon", "Adresse": "Adresă", "Date": "Data", "Employé": "Angajat", "Équipe": "Echipă", "Site": "Locație", "Responsable": "Responsabil", "Statut": "Statut", "Notes": "Note", "Instructions": "Instrucțiuni", "Priorité": "Prioritate", "Normale": "Normală", "Haute": "Ridicată", "Urgente": "Urgentă", "À faire": "De făcut", "En cours": "În desfășurare", "Terminée": "Finalizată", "Type": "Tip", "Absence": "Absență", "Retard": "Întârziere", "Motif": "Motiv", "À examiner": "De verificat", "Accepté": "Acceptat", "Refusé": "Refuzat", "Clôturé": "Închis", "Client": "Client", "Prestation": "Serviciu", "Quantité": "Cantitate", "Unité": "Unitate", "Catégorie": "Categorie", "Consommable": "Consumabil", "Matériel": "Material", "Équipement": "Echipament", "Actif": "Activ", "Inactif": "Inactiv", "Nom de l'équipe": "Numele echipei", "Membres (noms)": "Membri (nume)", "Site principal": "Locație principală", "Nom du site": "Numele locației", "Responsable sur place": "Responsabil la locație", "Accès / consignes": "Acces / instrucțiuni", "Horaires": "Program", "Tâches et fréquence": "Sarcini și frecvență", "Produits et matériel": "Produse și echipamente", "Règles de sécurité": "Reguli de siguranță", "Heure de début": "Ora de început", "Heure de fin": "Ora de sfârșit", "Titre de la mission": "Titlul sarcinii", "Attribuée à": "Atribuită către", "Description / consignes": "Descriere / instrucțiuni", "Traitement": "Stadiu", "Suivi du responsable": "Urmărirea responsabilului", "Nom de l'entreprise / client": "Numele firmei / clientului", "Personne de contact": "Persoană de contact", "Numéro du devis": "Număr deviz", "Montant HT (€)": "Valoare fără TVA (€)", "Taux de TVA": "Cotă TVA", "Nom de votre entreprise": "Numele firmei", "Logo de votre entreprise": "Logo-ul firmei", "Photos à joindre au devis (max. 4)": "Fotografii atașate devizului (max. 4)", "Adresse de votre entreprise": "Adresa firmei", "E-mail de votre entreprise": "E-mailul firmei", "Téléphone de votre entreprise": "Telefonul firmei", "Adresse du client": "Adresa clientului", "Conditions de paiement": "Condiții de plată", "Validité du devis": "Valabilitatea devizului", "Numéro de facture": "Număr factură", "Date de facture": "Data facturii", "Date d'échéance": "Data scadenței", "Prestation / détail": "Serviciu / detalii", "Mode de paiement": "Metodă de plată", "Produit / matériel": "Produs / echipament", "Pris en charge par": "Suportat de", "Seuil d'alerte": "Prag de alertă", "Code postal": "Cod poștal", "Ville": "Oraș", "SIRET non renseigné": "SIRET necompletat", "Adresse non renseignée": "Adresa nu este completată", "Coordonnées non renseignées": "Datele de contact nu sunt completate", "IBAN non renseigné": "IBAN necompletat", "Nom de l'entreprise non renseigné": "Numele firmei nu este completat", "Sans titre": "Fără titlu", "Aucune information complémentaire": "Nicio informație suplimentară", "élément(s)": "element(e)", "signalement(s) à examiner": "sesizare(i) de verificat", "alerte(s) de stock.": "alertă(e) de stoc.", "Vue synthétique de l'activité enregistrée dans ALR.": "Vedere de ansamblu a activității înregistrate în ALR.", "Employés actifs": "Angajați activi", "Créneaux aujourd'hui": "Intervale astăzi", "Missions non terminées": "Sarcini neterminate", "Signalements à examiner": "Sesizări de verificat", "Alertes de stock": "Alerte de stoc", "Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.": "Completează aceste informații o singură dată. Vor fi preluate automat în devizele PDF viitoare.", "Modifier l'élément": "Modifică elementul", "Brouillon": "Ciornă", "Envoyé": "Trimis", "Envoyée": "Trimisă", "Payée": "Plătită", "En retard": "Întârziat", "Virement": "Transfer bancar", "Carte bancaire": "Card bancar", "Chèque": "Cec", "Espèces": "Numerar", "Entreprise de nettoyage": "Firma de curățenie", "Sélectionner...": "Selectează..."}, "en": {"Tableau de bord": "Dashboard", "Employés": "Employees", "Équipes": "Teams", "Sites": "Locations", "Planning": "Schedule", "Missions": "Tasks", "Absences et retards": "Absences & lateness", "Clients": "Clients", "Devis": "Quotes", "Factures": "Invoices", "Stock et matériel": "Inventory & equipment", "Rapports": "Reports", "Profil de l'entreprise": "Company profile", "Gestion des entreprises": "Business management", "MENU PRINCIPAL": "MAIN MENU", "Exporter les données": "Export data", "Importer une sauvegarde": "Import backup", "ESPACE ENTREPRISE": "BUSINESS SPACE", "Bienvenue !": "Welcome!", "Gérez toute votre activité depuis un seul endroit.": "Manage your entire business in one place.", "Activité de l'entreprise": "Business activity", "Modules de la plateforme": "Platform modules", "Suivi rapide": "Quick overview", "Modifier le profil": "Edit profile", "Annuler": "Cancel", "Enregistrer le profil": "Save profile", "Gérez les informations et suivez leur évolution.": "Manage information and track progress.", "Ajouter": "Add", "Rechercher...": "Search...", "Modifier": "Edit", "Supprimer": "Delete", "Enregistrer": "Save", "Aucun élément pour le moment": "No items yet", "Ajoutez votre premier élément pour commencer à utiliser ce module.": "Add your first item to start using this module.", "Prénom": "First name", "Nom": "Last name", "Téléphone": "Phone", "Adresse": "Address", "Date": "Date", "Employé": "Employee", "Équipe": "Team", "Site": "Location", "Responsable": "Manager", "Statut": "Status", "Notes": "Notes", "Instructions": "Instructions", "Priorité": "Priority", "Normale": "Normal", "Haute": "High", "Urgente": "Urgent", "À faire": "To do", "En cours": "In progress", "Terminée": "Completed", "Type": "Type", "Absence": "Absence", "Retard": "Lateness", "Motif": "Reason", "À examiner": "To review", "Accepté": "Accepted", "Refusé": "Rejected", "Clôturé": "Closed", "Client": "Client", "Prestation": "Service", "Quantité": "Quantity", "Unité": "Unit", "Catégorie": "Category", "Consommable": "Consumable", "Matériel": "Material", "Équipement": "Equipment", "Actif": "Active", "Inactif": "Inactive", "Nom de l'équipe": "Team name", "Membres (noms)": "Members (names)", "Site principal": "Main location", "Nom du site": "Location name", "Responsable sur place": "On-site contact", "Accès / consignes": "Access / instructions", "Horaires": "Hours", "Tâches et fréquence": "Tasks and frequency", "Produits et matériel": "Products and equipment", "Règles de sécurité": "Safety rules", "Heure de début": "Start time", "Heure de fin": "End time", "Titre de la mission": "Task title", "Attribuée à": "Assigned to", "Description / consignes": "Description / instructions", "Traitement": "Review status", "Suivi du responsable": "Manager follow-up", "Nom de l'entreprise / client": "Company / client name", "Personne de contact": "Contact person", "Numéro du devis": "Quote number", "Montant HT (€)": "Amount excl. VAT (€)", "Taux de TVA": "VAT rate", "Nom de votre entreprise": "Your company name", "Logo de votre entreprise": "Company logo", "Photos à joindre au devis (max. 4)": "Photos to attach (max. 4)", "Adresse de votre entreprise": "Company address", "E-mail de votre entreprise": "Company email", "Téléphone de votre entreprise": "Company phone", "Adresse du client": "Client address", "Conditions de paiement": "Payment terms", "Validité du devis": "Quote validity", "Numéro de facture": "Invoice number", "Date de facture": "Invoice date", "Date d'échéance": "Due date", "Prestation / détail": "Service / details", "Mode de paiement": "Payment method", "Produit / matériel": "Product / equipment", "Pris en charge par": "Paid by", "Seuil d'alerte": "Alert threshold", "Code postal": "Postal code", "Ville": "City", "SIRET non renseigné": "SIRET not provided", "Adresse non renseignée": "Address not provided", "Coordonnées non renseignées": "Contact details not provided", "IBAN non renseigné": "IBAN not provided", "Nom de l'entreprise non renseigné": "Company name not provided", "Sans titre": "Untitled", "Aucune information complémentaire": "No additional information", "élément(s)": "item(s)", "signalement(s) à examiner": "report(s) to review", "alerte(s) de stock.": "stock alert(s).", "Vue synthétique de l'activité enregistrée dans ALR.": "Overview of activity recorded in ALR.", "Employés actifs": "Active employees", "Créneaux aujourd'hui": "Today's shifts", "Missions non terminées": "Open tasks", "Signalements à examiner": "Reports to review", "Alertes de stock": "Stock alerts", "Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.": "Enter these details once. They will be reused automatically in future PDF quotes.", "Modifier l'élément": "Edit item", "Brouillon": "Draft", "Envoyé": "Sent", "Envoyée": "Sent", "Payée": "Paid", "En retard": "Overdue", "Virement": "Bank transfer", "Carte bancaire": "Bank card", "Chèque": "Cheque", "Espèces": "Cash", "Entreprise de nettoyage": "Cleaning company", "Sélectionner...": "Select..."}, "de": {"Tableau de bord": "Dashboard", "Employés": "Mitarbeiter", "Équipes": "Teams", "Sites": "Standorte", "Planning": "Dienstplan", "Missions": "Aufgaben", "Absences et retards": "Abwesenheiten & Verspätungen", "Clients": "Kunden", "Devis": "Angebote", "Factures": "Rechnungen", "Stock et matériel": "Lager & Ausstattung", "Rapports": "Berichte", "Profil de l'entreprise": "Unternehmensprofil", "Gestion des entreprises": "Unternehmensverwaltung", "MENU PRINCIPAL": "HAUPTMENÜ", "Exporter les données": "Daten exportieren", "Importer une sauvegarde": "Sicherung importieren", "ESPACE ENTREPRISE": "UNTERNEHMENSBEREICH", "Bienvenue !": "Willkommen!", "Gérez toute votre activité depuis un seul endroit.": "Verwalten Sie Ihr Unternehmen an einem Ort.", "Activité de l'entreprise": "Unternehmensaktivität", "Modules de la plateforme": "Plattformmodule", "Suivi rapide": "Schnellübersicht", "Modifier le profil": "Profil bearbeiten", "Annuler": "Abbrechen", "Enregistrer le profil": "Profil speichern", "Gérez les informations et suivez leur évolution.": "Informationen verwalten und Fortschritt verfolgen.", "Ajouter": "Hinzufügen", "Rechercher...": "Suchen...", "Modifier": "Bearbeiten", "Supprimer": "Löschen", "Enregistrer": "Speichern", "Aucun élément pour le moment": "Noch keine Einträge", "Ajoutez votre premier élément pour commencer à utiliser ce module.": "Fügen Sie den ersten Eintrag hinzu, um dieses Modul zu nutzen.", "Prénom": "Vorname", "Nom": "Nachname", "Téléphone": "Telefon", "Adresse": "Adresse", "Date": "Datum", "Employé": "Mitarbeiter", "Équipe": "Team", "Site": "Standort", "Responsable": "Verantwortlicher", "Statut": "Status", "Notes": "Notizen", "Instructions": "Anweisungen", "Priorité": "Priorität", "Normale": "Normal", "Haute": "Hoch", "Urgente": "Dringend", "À faire": "Zu erledigen", "En cours": "In Bearbeitung", "Terminée": "Abgeschlossen", "Type": "Typ", "Absence": "Abwesenheit", "Retard": "Verspätung", "Motif": "Grund", "À examiner": "Zu prüfen", "Accepté": "Akzeptiert", "Refusé": "Abgelehnt", "Clôturé": "Geschlossen", "Client": "Kunde", "Prestation": "Leistung", "Quantité": "Menge", "Unité": "Einheit", "Catégorie": "Kategorie", "Consommable": "Verbrauchsmaterial", "Matériel": "Material", "Équipement": "Ausrüstung", "Actif": "Aktiv", "Inactif": "Inaktiv", "Nom de l'équipe": "Teamname", "Membres (noms)": "Mitglieder (Namen)", "Site principal": "Hauptstandort", "Nom du site": "Standortname", "Responsable sur place": "Ansprechpartner vor Ort", "Accès / consignes": "Zugang / Anweisungen", "Horaires": "Zeiten", "Tâches et fréquence": "Aufgaben und Häufigkeit", "Produits et matériel": "Produkte und Ausrüstung", "Règles de sécurité": "Sicherheitsregeln", "Heure de début": "Startzeit", "Heure de fin": "Endzeit", "Titre de la mission": "Aufgabentitel", "Attribuée à": "Zugewiesen an", "Description / consignes": "Beschreibung / Anweisungen", "Traitement": "Bearbeitungsstatus", "Suivi du responsable": "Nachverfolgung durch Leitung", "Nom de l'entreprise / client": "Firmen- / Kundenname", "Personne de contact": "Kontaktperson", "Numéro du devis": "Angebotsnummer", "Montant HT (€)": "Nettobetrag (€)", "Taux de TVA": "MwSt.-Satz", "Nom de votre entreprise": "Ihr Firmenname", "Logo de votre entreprise": "Firmenlogo", "Photos à joindre au devis (max. 4)": "Angebotsfotos (max. 4)", "Adresse de votre entreprise": "Firmenadresse", "E-mail de votre entreprise": "Firmen-E-Mail", "Téléphone de votre entreprise": "Firmentelefon", "Adresse du client": "Kundenadresse", "Conditions de paiement": "Zahlungsbedingungen", "Validité du devis": "Angebotsgültigkeit", "Numéro de facture": "Rechnungsnummer", "Date de facture": "Rechnungsdatum", "Date d'échéance": "Fälligkeitsdatum", "Prestation / détail": "Leistung / Details", "Mode de paiement": "Zahlungsart", "Produit / matériel": "Produkt / Ausrüstung", "Pris en charge par": "Kostenübernahme durch", "Seuil d'alerte": "Warnschwelle", "Code postal": "Postleitzahl", "Ville": "Stadt", "SIRET non renseigné": "SIRET nicht angegeben", "Adresse non renseignée": "Adresse nicht angegeben", "Coordonnées non renseignées": "Kontaktdaten nicht angegeben", "IBAN non renseigné": "IBAN nicht angegeben", "Nom de l'entreprise non renseigné": "Unternehmensname nicht angegeben", "Sans titre": "Ohne Titel", "Aucune information complémentaire": "Keine zusätzlichen Informationen", "élément(s)": "Eintrag/Einträge", "signalement(s) à examiner": "zu prüfende Meldung(en)", "alerte(s) de stock.": "Lagerwarnung(en).", "Vue synthétique de l'activité enregistrée dans ALR.": "Übersicht der in ALR erfassten Aktivitäten.", "Employés actifs": "Aktive Mitarbeiter", "Créneaux aujourd'hui": "Heutige Schichten", "Missions non terminées": "Offene Aufgaben", "Signalements à examiner": "Zu prüfende Meldungen", "Alertes de stock": "Lagerwarnungen", "Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.": "Geben Sie diese Angaben einmal ein. Sie werden automatisch in zukünftigen PDF-Angeboten übernommen.", "Modifier l'élément": "Eintrag bearbeiten", "Brouillon": "Entwurf", "Envoyé": "Gesendet", "Envoyée": "Gesendet", "Payée": "Bezahlt", "En retard": "Überfällig", "Virement": "Überweisung", "Carte bancaire": "Bankkarte", "Chèque": "Scheck", "Espèces": "Bargeld", "Entreprise de nettoyage": "Reinigungsunternehmen", "Sélectionner...": "Auswählen..."}, "es": {"Tableau de bord": "Panel", "Employés": "Empleados", "Équipes": "Equipos", "Sites": "Ubicaciones", "Planning": "Horario", "Missions": "Tareas", "Absences et retards": "Ausencias y retrasos", "Clients": "Clientes", "Devis": "Presupuestos", "Factures": "Facturas", "Stock et matériel": "Inventario y equipo", "Rapports": "Informes", "Profil de l'entreprise": "Perfil de la empresa", "Gestion des entreprises": "Gestión empresarial", "MENU PRINCIPAL": "MENÚ PRINCIPAL", "Exporter les données": "Exportar datos", "Importer une sauvegarde": "Importar copia", "ESPACE ENTREPRISE": "ÁREA DE EMPRESA", "Bienvenue !": "¡Bienvenido!", "Gérez toute votre activité depuis un seul endroit.": "Gestiona toda tu actividad desde un solo lugar.", "Activité de l'entreprise": "Actividad de la empresa", "Modules de la plateforme": "Módulos de la plataforma", "Suivi rapide": "Resumen rápido", "Modifier le profil": "Editar perfil", "Annuler": "Cancelar", "Enregistrer le profil": "Guardar perfil", "Gérez les informations et suivez leur évolution.": "Gestiona la información y sigue su evolución.", "Ajouter": "Añadir", "Rechercher...": "Buscar...", "Modifier": "Editar", "Supprimer": "Eliminar", "Enregistrer": "Guardar", "Aucun élément pour le moment": "Todavía no hay elementos", "Ajoutez votre premier élément pour commencer à utiliser ce module.": "Añade el primer elemento para empezar a usar este módulo.", "Prénom": "Nombre", "Nom": "Apellidos", "Téléphone": "Teléfono", "Adresse": "Dirección", "Date": "Fecha", "Employé": "Empleado", "Équipe": "Equipo", "Site": "Ubicación", "Responsable": "Responsable", "Statut": "Estado", "Notes": "Notas", "Instructions": "Instrucciones", "Priorité": "Prioridad", "Normale": "Normal", "Haute": "Alta", "Urgente": "Urgente", "À faire": "Pendiente", "En cours": "En curso", "Terminée": "Terminada", "Type": "Tipo", "Absence": "Ausencia", "Retard": "Retraso", "Motif": "Motivo", "À examiner": "Por revisar", "Accepté": "Aceptado", "Refusé": "Rechazado", "Clôturé": "Cerrado", "Client": "Cliente", "Prestation": "Servicio", "Quantité": "Cantidad", "Unité": "Unidad", "Catégorie": "Categoría", "Consommable": "Consumible", "Matériel": "Material", "Équipement": "Equipo", "Actif": "Activo", "Inactif": "Inactivo", "Nom de l'équipe": "Nombre del equipo", "Membres (noms)": "Miembros (nombres)", "Site principal": "Ubicación principal", "Nom du site": "Nombre de la ubicación", "Responsable sur place": "Responsable en el lugar", "Accès / consignes": "Acceso / instrucciones", "Horaires": "Horario", "Tâches et fréquence": "Tareas y frecuencia", "Produits et matériel": "Productos y equipo", "Règles de sécurité": "Normas de seguridad", "Heure de début": "Hora de inicio", "Heure de fin": "Hora de fin", "Titre de la mission": "Título de la tarea", "Attribuée à": "Asignada a", "Description / consignes": "Descripción / instrucciones", "Traitement": "Estado de revisión", "Suivi du responsable": "Seguimiento del responsable", "Nom de l'entreprise / client": "Nombre de empresa / cliente", "Personne de contact": "Persona de contacto", "Numéro du devis": "Número de presupuesto", "Montant HT (€)": "Importe sin IVA (€)", "Taux de TVA": "Tipo de IVA", "Nom de votre entreprise": "Nombre de su empresa", "Logo de votre entreprise": "Logotipo de la empresa", "Photos à joindre au devis (max. 4)": "Fotos adjuntas al presupuesto (máx. 4)", "Adresse de votre entreprise": "Dirección de la empresa", "E-mail de votre entreprise": "Correo de la empresa", "Téléphone de votre entreprise": "Teléfono de la empresa", "Adresse du client": "Dirección del cliente", "Conditions de paiement": "Condiciones de pago", "Validité du devis": "Validez del presupuesto", "Numéro de facture": "Número de factura", "Date de facture": "Fecha de factura", "Date d'échéance": "Fecha de vencimiento", "Prestation / détail": "Servicio / detalle", "Mode de paiement": "Método de pago", "Produit / matériel": "Producto / equipo", "Pris en charge par": "A cargo de", "Seuil d'alerte": "Umbral de alerta", "Code postal": "Código postal", "Ville": "Ciudad", "SIRET non renseigné": "SIRET no indicado", "Adresse non renseignée": "Dirección no indicada", "Coordonnées non renseignées": "Datos de contacto no indicados", "IBAN non renseigné": "IBAN no indicado", "Nom de l'entreprise non renseigné": "Nombre de empresa no indicado", "Sans titre": "Sin título", "Aucune information complémentaire": "Sin información adicional", "élément(s)": "elemento(s)", "signalement(s) à examiner": "aviso(s) por revisar", "alerte(s) de stock.": "alerta(s) de inventario.", "Vue synthétique de l'activité enregistrée dans ALR.": "Resumen de la actividad registrada en ALR.", "Employés actifs": "Empleados activos", "Créneaux aujourd'hui": "Turnos de hoy", "Missions non terminées": "Tareas pendientes", "Signalements à examiner": "Avisos por revisar", "Alertes de stock": "Alertas de inventario", "Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.": "Introduce estos datos una sola vez. Se reutilizarán automáticamente en futuros presupuestos PDF.", "Modifier l'élément": "Editar elemento", "Brouillon": "Borrador", "Envoyé": "Enviado", "Envoyée": "Enviada", "Payée": "Pagada", "En retard": "Atrasado", "Virement": "Transferencia", "Carte bancaire": "Tarjeta bancaria", "Chèque": "Cheque", "Espèces": "Efectivo", "Entreprise de nettoyage": "Empresa de limpieza", "Sélectionner...": "Seleccionar..."}, "it": {"Tableau de bord": "Dashboard", "Employés": "Dipendenti", "Équipes": "Squadre", "Sites": "Sedi", "Planning": "Turni", "Missions": "Attività", "Absences et retards": "Assenze e ritardi", "Clients": "Clienti", "Devis": "Preventivi", "Factures": "Fatture", "Stock et matériel": "Scorte e attrezzature", "Rapports": "Report", "Profil de l'entreprise": "Profilo aziendale", "Gestion des entreprises": "Gestione aziendale", "MENU PRINCIPAL": "MENU PRINCIPALE", "Exporter les données": "Esporta dati", "Importer une sauvegarde": "Importa backup", "ESPACE ENTREPRISE": "AREA AZIENDALE", "Bienvenue !": "Benvenuto!", "Gérez toute votre activité depuis un seul endroit.": "Gestisci tutta la tua attività in un unico posto.", "Activité de l'entreprise": "Attività aziendale", "Modules de la plateforme": "Moduli della piattaforma", "Suivi rapide": "Riepilogo rapido", "Modifier le profil": "Modifica profilo", "Annuler": "Annulla", "Enregistrer le profil": "Salva profilo", "Gérez les informations et suivez leur évolution.": "Gestisci le informazioni e monitora i progressi.", "Ajouter": "Aggiungi", "Rechercher...": "Cerca...", "Modifier": "Modifica", "Supprimer": "Elimina", "Enregistrer": "Salva", "Aucun élément pour le moment": "Nessun elemento al momento", "Ajoutez votre premier élément pour commencer à utiliser ce module.": "Aggiungi il primo elemento per iniziare a usare questo modulo.", "Prénom": "Nome", "Nom": "Cognome", "Téléphone": "Telefono", "Adresse": "Indirizzo", "Date": "Data", "Employé": "Dipendente", "Équipe": "Squadra", "Site": "Sede", "Responsable": "Responsabile", "Statut": "Stato", "Notes": "Note", "Instructions": "Istruzioni", "Priorité": "Priorità", "Normale": "Normale", "Haute": "Alta", "Urgente": "Urgente", "À faire": "Da fare", "En cours": "In corso", "Terminée": "Completata", "Type": "Tipo", "Absence": "Assenza", "Retard": "Ritardo", "Motif": "Motivo", "À examiner": "Da esaminare", "Accepté": "Accettato", "Refusé": "Rifiutato", "Clôturé": "Chiuso", "Client": "Cliente", "Prestation": "Servizio", "Quantité": "Quantità", "Unité": "Unità", "Catégorie": "Categoria", "Consommable": "Consumabile", "Matériel": "Materiale", "Équipement": "Attrezzatura", "Actif": "Attivo", "Inactif": "Inattivo", "Nom de l'équipe": "Nome squadra", "Membres (noms)": "Membri (nomi)", "Site principal": "Sede principale", "Nom du site": "Nome sede", "Responsable sur place": "Referente sul posto", "Accès / consignes": "Accesso / istruzioni", "Horaires": "Orari", "Tâches et fréquence": "Attività e frequenza", "Produits et matériel": "Prodotti e attrezzature", "Règles de sécurité": "Regole di sicurezza", "Heure de début": "Ora di inizio", "Heure de fin": "Ora di fine", "Titre de la mission": "Titolo attività", "Attribuée à": "Assegnata a", "Description / consignes": "Descrizione / istruzioni", "Traitement": "Stato revisione", "Suivi du responsable": "Follow-up responsabile", "Nom de l'entreprise / client": "Nome azienda / cliente", "Personne de contact": "Persona di contatto", "Numéro du devis": "Numero preventivo", "Montant HT (€)": "Importo netto (€)", "Taux de TVA": "Aliquota IVA", "Nom de votre entreprise": "Nome azienda", "Logo de votre entreprise": "Logo aziendale", "Photos à joindre au devis (max. 4)": "Foto da allegare (max. 4)", "Adresse de votre entreprise": "Indirizzo aziendale", "E-mail de votre entreprise": "E-mail aziendale", "Téléphone de votre entreprise": "Telefono aziendale", "Adresse du client": "Indirizzo cliente", "Conditions de paiement": "Condizioni di pagamento", "Validité du devis": "Validità preventivo", "Numéro de facture": "Numero fattura", "Date de facture": "Data fattura", "Date d'échéance": "Data scadenza", "Prestation / détail": "Servizio / dettagli", "Mode de paiement": "Metodo di pagamento", "Produit / matériel": "Prodotto / attrezzatura", "Pris en charge par": "A carico di", "Seuil d'alerte": "Soglia di allerta", "Code postal": "CAP", "Ville": "Città", "SIRET non renseigné": "SIRET non indicato", "Adresse non renseignée": "Indirizzo non indicato", "Coordonnées non renseignées": "Contatti non indicati", "IBAN non renseigné": "IBAN non indicato", "Nom de l'entreprise non renseigné": "Nome azienda non indicato", "Sans titre": "Senza titolo", "Aucune information complémentaire": "Nessuna informazione aggiuntiva", "élément(s)": "elemento/i", "signalement(s) à examiner": "segnalazione/i da esaminare", "alerte(s) de stock.": "avviso/i scorte.", "Vue synthétique de l'activité enregistrée dans ALR.": "Panoramica dell'attività registrata in ALR.", "Employés actifs": "Dipendenti attivi", "Créneaux aujourd'hui": "Turni di oggi", "Missions non terminées": "Attività non completate", "Signalements à examiner": "Segnalazioni da esaminare", "Alertes de stock": "Avvisi scorte", "Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.": "Inserisci questi dati una sola volta. Saranno ripresi automaticamente nei futuri preventivi PDF.", "Modifier l'élément": "Modifica elemento", "Brouillon": "Bozza", "Envoyé": "Inviato", "Envoyée": "Inviata", "Payée": "Pagata", "En retard": "In ritardo", "Virement": "Bonifico", "Carte bancaire": "Carta bancaria", "Chèque": "Assegno", "Espèces": "Contanti", "Entreprise de nettoyage": "Impresa di pulizie", "Sélectionner...": "Seleziona..."}, "pt": {"Tableau de bord": "Painel", "Employés": "Funcionários", "Équipes": "Equipas", "Sites": "Locais", "Planning": "Horário", "Missions": "Tarefas", "Absences et retards": "Ausências e atrasos", "Clients": "Clientes", "Devis": "Orçamentos", "Factures": "Faturas", "Stock et matériel": "Stock e equipamento", "Rapports": "Relatórios", "Profil de l'entreprise": "Perfil da empresa", "Gestion des entreprises": "Gestão empresarial", "MENU PRINCIPAL": "MENU PRINCIPAL", "Exporter les données": "Exportar dados", "Importer une sauvegarde": "Importar cópia", "ESPACE ENTREPRISE": "ÁREA DA EMPRESA", "Bienvenue !": "Bem-vindo!", "Gérez toute votre activité depuis un seul endroit.": "Gira toda a sua atividade num só lugar.", "Activité de l'entreprise": "Atividade da empresa", "Modules de la plateforme": "Módulos da plataforma", "Suivi rapide": "Resumo rápido", "Modifier le profil": "Editar perfil", "Annuler": "Cancelar", "Enregistrer le profil": "Guardar perfil", "Gérez les informations et suivez leur évolution.": "Gira as informações e acompanhe a sua evolução.", "Ajouter": "Adicionar", "Rechercher...": "Pesquisar...", "Modifier": "Editar", "Supprimer": "Eliminar", "Enregistrer": "Guardar", "Aucun élément pour le moment": "Ainda não existem elementos", "Ajoutez votre premier élément pour commencer à utiliser ce module.": "Adicione o primeiro elemento para começar a utilizar este módulo.", "Prénom": "Nome próprio", "Nom": "Apelido", "Téléphone": "Telefone", "Adresse": "Morada", "Date": "Data", "Employé": "Funcionário", "Équipe": "Equipa", "Site": "Local", "Responsable": "Responsável", "Statut": "Estado", "Notes": "Notas", "Instructions": "Instruções", "Priorité": "Prioridade", "Normale": "Normal", "Haute": "Alta", "Urgente": "Urgente", "À faire": "Por fazer", "En cours": "Em curso", "Terminée": "Concluída", "Type": "Tipo", "Absence": "Ausência", "Retard": "Atraso", "Motif": "Motivo", "À examiner": "Por analisar", "Accepté": "Aceite", "Refusé": "Recusado", "Clôturé": "Fechado", "Client": "Cliente", "Prestation": "Serviço", "Quantité": "Quantidade", "Unité": "Unidade", "Catégorie": "Categoria", "Consommable": "Consumível", "Matériel": "Material", "Équipement": "Equipamento", "Actif": "Ativo", "Inactif": "Inativo", "Nom de l'équipe": "Nome da equipa", "Membres (noms)": "Membros (nomes)", "Site principal": "Local principal", "Nom du site": "Nome do local", "Responsable sur place": "Responsável no local", "Accès / consignes": "Acesso / instruções", "Horaires": "Horário", "Tâches et fréquence": "Tarefas e frequência", "Produits et matériel": "Produtos e equipamento", "Règles de sécurité": "Regras de segurança", "Heure de début": "Hora de início", "Heure de fin": "Hora de fim", "Titre de la mission": "Título da tarefa", "Attribuée à": "Atribuída a", "Description / consignes": "Descrição / instruções", "Traitement": "Estado de análise", "Suivi du responsable": "Acompanhamento do responsável", "Nom de l'entreprise / client": "Nome da empresa / cliente", "Personne de contact": "Pessoa de contacto", "Numéro du devis": "Número do orçamento", "Montant HT (€)": "Valor sem IVA (€)", "Taux de TVA": "Taxa de IVA", "Nom de votre entreprise": "Nome da empresa", "Logo de votre entreprise": "Logótipo da empresa", "Photos à joindre au devis (max. 4)": "Fotos a anexar (máx. 4)", "Adresse de votre entreprise": "Morada da empresa", "E-mail de votre entreprise": "E-mail da empresa", "Téléphone de votre entreprise": "Telefone da empresa", "Adresse du client": "Morada do cliente", "Conditions de paiement": "Condições de pagamento", "Validité du devis": "Validade do orçamento", "Numéro de facture": "Número da fatura", "Date de facture": "Data da fatura", "Date d'échéance": "Data de vencimento", "Prestation / détail": "Serviço / detalhe", "Mode de paiement": "Método de pagamento", "Produit / matériel": "Produto / equipamento", "Pris en charge par": "A cargo de", "Seuil d'alerte": "Limite de alerta", "Code postal": "Código postal", "Ville": "Cidade", "SIRET non renseigné": "SIRET não indicado", "Adresse non renseignée": "Morada não indicada", "Coordonnées non renseignées": "Contactos não indicados", "IBAN non renseigné": "IBAN não indicado", "Nom de l'entreprise non renseigné": "Nome da empresa não indicado", "Sans titre": "Sem título", "Aucune information complémentaire": "Sem informação adicional", "élément(s)": "elemento(s)", "signalement(s) à examiner": "ocorrência(s) por analisar", "alerte(s) de stock.": "alerta(s) de stock.", "Vue synthétique de l'activité enregistrée dans ALR.": "Visão geral da atividade registada no ALR.", "Employés actifs": "Funcionários ativos", "Créneaux aujourd'hui": "Turnos de hoje", "Missions non terminées": "Tarefas por concluir", "Signalements à examiner": "Ocorrências a analisar", "Alertes de stock": "Alertas de stock", "Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.": "Introduza estes dados uma vez. Serão reutilizados automaticamente nos próximos orçamentos PDF.", "Modifier l'élément": "Editar elemento", "Brouillon": "Rascunho", "Envoyé": "Enviado", "Envoyée": "Enviada", "Payée": "Paga", "En retard": "Atrasado", "Virement": "Transferência", "Carte bancaire": "Cartão bancário", "Chèque": "Cheque", "Espèces": "Dinheiro", "Entreprise de nettoyage": "Empresa de limpeza", "Sélectionner...": "Selecionar..."}};
+const languageNames = {fr:"Français",ro:"Română",en:"English",de:"Deutsch",es:"Español",it:"Italiano",pt:"Português"};
+const translate = (language, value) => translations[language]?.[value] || value;
+
+function Field({ field, value, onChange, language = 'fr' }) {
   const [key, label, type, required, options] = field;
   const common = {
     id: key,
@@ -220,7 +224,7 @@ function Field({ field, value, onChange }) {
   };
   return (
     <label className="form-field" htmlFor={key}>
-      <span>{label}{required ? " *" : ""}</span>
+      <span>{translate(language, label)}{required ? " *" : ""}</span>
       {type === "file" ? (
         <>
           <input
@@ -289,8 +293,8 @@ function Field({ field, value, onChange }) {
         </>
       ) : type === "textarea" ? <textarea {...common} rows="3" /> :
         type === "select" ? <select {...common}>
-          <option value="">Sélectionner...</option>
-          {(options || []).map((option) => <option key={option}>{option}</option>)}
+          <option value="">{translate(language, "Sélectionner...")}</option>
+          {(options || []).map((option) => <option key={option} value={option}>{translate(language, option)}</option>)}
         </select> :
         <input {...common} type={type} min={type === "number" ? "0" : undefined} step={type === "number" ? "0.01" : undefined} />}
     </label>
@@ -308,12 +312,15 @@ export default function App() {
   const [form, setForm] = useState({});
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState("");
+  const [language, setLanguage] = useState(() => localStorage.getItem("alr-language-v1") || "fr");
+  const t = (value) => translate(language, value);
 
   const current = modules.find((item) => item[0] === page) || modules[0];
   const definition = definitions[page];
 
   useEffect(() => {
-    document.documentElement.lang = "fr-FR";
+    document.documentElement.lang = language;
+    localStorage.setItem("alr-language-v1", language);
     const handleEscape = (event) => {
       if (event.key === "Escape") {
         setMenuOpen(false);
@@ -322,7 +329,7 @@ export default function App() {
     };
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     localStorage.setItem("alr-data-v1", JSON.stringify(data));
@@ -465,4 +472,358 @@ export default function App() {
         .info-box strong{display:block;font-size:14px;color:#173b68;margin-bottom:5px}
         .info-box p{margin:2px 0;color:#52647b;white-space:pre-line}
         table{width:100%;border-collapse:collapse;margin:18px 0}
-      
+        th{background:#edf4ff;color:#173b68;text-align:left;font-size:11px}
+        th,td{padding:12px 11px;border-bottom:1px solid #e1e8f1}
+        .right{text-align:right}
+        .photos{margin:25px 0}
+        .photos h2{font-size:14px;color:#173b68;margin:0 0 12px}
+        .photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+        .photo-grid img{width:100%;height:175px;object-fit:contain;border:1px solid #dfe7f1;border-radius:8px;padding:4px}
+        .totals-wrap{display:flex;justify-content:flex-end;margin:18px 0}
+        .totals{width:310px;margin:0}
+        .totals td{padding:9px 10px}
+        .grand-total td{background:#1769dc;color:#fff;font-size:18px;font-weight:bold;border:0;padding:13px 10px}
+        .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:25px;padding-top:18px;border-top:1px solid #dfe7f1}
+        .bottom-grid h2{font-size:12px;color:#173b68;margin:0 0 8px}
+        .bottom-grid p{margin:3px 0;color:#52647b}
+        .signature-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:25px}
+        .signature{border:1px solid #d8e1ed;border-radius:9px;padding:12px;min-height:105px}
+        .signature strong{display:block;color:#173b68;margin-bottom:8px}
+        .signature-line{height:55px;border-bottom:1px solid #aebaca}
+        .footer{margin-top:20px;text-align:center;color:#8a98a9;font-size:9px}
+        @page{size:A4;margin:12mm}
+        @media print{body{padding:0}.document{max-width:none}.brand-row{break-inside:avoid}.info-grid,.bottom-grid,.signature-grid{break-inside:avoid}.photo-grid img{break-inside:avoid}}
+      </style></head><body><main class="document">
+      <header class="brand-row">
+        ${companyLogo ? `<img class="brand-logo" src="${companyLogo}" alt="Logo de l'entreprise">` : `<div class="alr-mark"><span>ALR</span><small>SERVICES</small></div>`}
+        <div class="company">
+          <strong>${escapeHtml(companyName)}</strong>
+          ${escapeHtml(companyAddress)}<br>
+          ${escapeHtml(companyPhone)}${companyPhone && companyEmail ? " · " : ""}${escapeHtml(companyEmail)}
+          ${companyProfile.siret ? `<br>SIRET : ${escapeHtml(companyProfile.siret)}` : ""}
+          ${companyProfile.vatNumber ? `<br>TVA : ${escapeHtml(companyProfile.vatNumber)}` : ""}
+        </div>
+      </header>
+      <section class="document-title">
+        <h1>DEVIS</h1>
+        <div class="quote-meta"><span class="quote-number">N° ${escapeHtml(quote.number || "—")}</span><br>
+          Date : ${escapeHtml(quote.date || "—")}<br>Statut : ${escapeHtml(quote.status || "Brouillon")}
+        </div>
+      </section>
+      <section class="info-grid">
+        <div class="info-box"><div class="eyebrow">Client</div><strong>${escapeHtml(quote.client || "—")}</strong><p>${escapeHtml(quote.clientAddress || "")}</p></div>
+        <div class="info-box"><div class="eyebrow">Détail de la prestation</div><strong>${escapeHtml(quote.description || "—")}</strong><p>Prestation proposée par ${escapeHtml(companyName)}</p></div>
+      </section>
+      <table><thead><tr><th>Prestation</th><th class="right">Quantité</th><th class="right">Prix unitaire HT</th><th class="right">Montant HT</th></tr></thead>
+      <tbody><tr><td>${escapeHtml(quote.description || "Prestation")}</td><td class="right">1</td><td class="right">${money(ht)}</td><td class="right">${money(ht)}</td></tr></tbody></table>
+      ${photosHtml}
+      <section class="totals-wrap"><table class="totals">
+        <tr><td>Total HT</td><td class="right">${money(ht)}</td></tr>
+        <tr><td>TVA (${rate.toString().replace(".", ",")} %)</td><td class="right">${money(vat)}</td></tr>
+        <tr class="grand-total"><td>Total TTC</td><td class="right">${money(ttc)}</td></tr>
+      </table></section>
+      <section class="bottom-grid">
+        <div><h2>Conditions de paiement</h2><p>${escapeHtml(quote.paymentTerms || "Modalités de paiement à convenir.")}</p></div>
+        <div><h2>Informations complémentaires</h2><p>Devis valable ${escapeHtml(quote.validity || "30 jours")} à compter de sa date d'émission.</p><p>Les prestations seront réalisées selon les modalités convenues avec le client.</p></div>
+      </section>
+      <section class="signature-grid">
+        <div class="signature"><strong>Bon pour accord</strong><div>Date et signature du client :</div><div class="signature-line"></div></div>
+        <div class="signature"><strong>Signature et cachet de l'entreprise</strong><div class="signature-line"></div></div>
+      </section>
+      <div class="footer">${escapeHtml(companyName)} · Document généré avec ALR</div>
+      <script>window.onload=()=>window.print();</script>
+      </main></body></html>`;
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      setNotice("Autorisez les fenêtres pop-up pour télécharger le PDF.");
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+  };
+
+  const downloadInvoicePdf = (invoice) => {
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[char]));
+    const ht = Number(invoice.amount || 0);
+    const rate = Number(invoice.vatRate ?? 20);
+    const vat = ht * rate / 100;
+    const ttc = ht + vat;
+    const money = (value) => `${value.toFixed(2).replace(".", ",")} €`;
+    const companyName = companyProfile.name || "Votre entreprise";
+    const companyAddress = [companyProfile.address, [companyProfile.postalCode, companyProfile.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Facture ${escapeHtml(invoice.number)}</title>
+      <style>
+        *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#172b4d;margin:0;padding:34px;background:#fff;line-height:1.45;font-size:12px}
+        .document{max-width:900px;margin:0 auto}.brand-row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:22px;border-bottom:2px solid #1769dc}
+        .brand-logo{max-width:170px;max-height:92px;object-fit:contain;display:block}.alr-mark{width:170px;height:76px;display:flex;flex-direction:column;justify-content:center;color:#1769dc}
+        .alr-mark span{font-size:38px;line-height:1;font-weight:800;letter-spacing:2px}.alr-mark small{font-size:9px;letter-spacing:2px;font-weight:bold;color:#6b7d94}
+        .company{margin-left:auto;text-align:right;color:#52647b;font-size:11px;line-height:1.65}.company strong{display:block;color:#173b68;font-size:18px;margin-bottom:3px}
+        .title{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:25px 0 18px}h1{font-size:28px;letter-spacing:1px;color:#173b68;margin:0}
+        .meta{text-align:right;color:#61738a;line-height:1.7}.pill{display:inline-block;padding:7px 12px;border-radius:20px;background:#edf4ff;color:#1769dc;font-weight:bold}
+        .info{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 24px}.box{padding:15px 16px;border:1px solid #dfe7f1;border-radius:10px;min-height:88px}
+        .eyebrow{font-size:9px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#7a8ba1;margin-bottom:8px}.box strong{display:block;font-size:14px;color:#173b68;margin-bottom:5px}
+        table{width:100%;border-collapse:collapse;margin:18px 0}th{background:#edf4ff;color:#173b68;text-align:left;font-size:11px}th,td{padding:12px 11px;border-bottom:1px solid #e1e8f1}.right{text-align:right}
+        .totals{width:310px;margin:18px 0 18px auto}.totals td{padding:9px 10px}.grand td{background:#1769dc;color:#fff;font-size:18px;font-weight:bold;border:0;padding:13px 10px}
+        .payment{margin-top:30px;padding:15px;border:1px solid #dfe7f1;border-radius:9px;color:#52647b}.payment strong{color:#173b68}
+        .footer{margin-top:35px;text-align:center;color:#8a98a9;font-size:9px}
+        @page{size:A4;margin:12mm}@media print{body{padding:0}.document{max-width:none}.brand-row,.info,.payment{break-inside:avoid}}
+      </style></head><body><main class="document">
+      <header class="brand-row">
+        ${companyProfile.logo ? `<img class="brand-logo" src="${companyProfile.logo}" alt="Logo de l'entreprise">` : `<div class="alr-mark"><span>ALR</span><small>SERVICES</small></div>`}
+        <div class="company"><strong>${escapeHtml(companyName)}</strong>${escapeHtml(companyAddress)}<br>
+          ${escapeHtml(companyProfile.phone || "")}${companyProfile.phone && companyProfile.email ? " · " : ""}${escapeHtml(companyProfile.email || "")}
+          ${companyProfile.siret ? `<br>SIRET : ${escapeHtml(companyProfile.siret)}` : ""}${companyProfile.vatNumber ? `<br>TVA : ${escapeHtml(companyProfile.vatNumber)}` : ""}
+        </div>
+      </header>
+      <section class="title"><h1>FACTURE</h1><div class="meta"><span class="pill">N° ${escapeHtml(invoice.number)}</span><br>Date : ${escapeHtml(invoice.date)}<br>Échéance : ${escapeHtml(invoice.dueDate || "—")}<br>Statut : ${escapeHtml(invoice.status)}</div></section>
+      <section class="info"><div class="box"><div class="eyebrow">Facturé à</div><strong>${escapeHtml(invoice.client)}</strong>${escapeHtml(invoice.clientAddress || "")}</div>
+      <div class="box"><div class="eyebrow">Prestation</div><strong>${escapeHtml(invoice.description)}</strong></div></section>
+      <table><thead><tr><th>Désignation</th><th class="right">Quantité</th><th class="right">Prix unitaire HT</th><th class="right">Total HT</th></tr></thead>
+      <tbody><tr><td>${escapeHtml(invoice.description)}</td><td class="right">1</td><td class="right">${money(ht)}</td><td class="right">${money(ht)}</td></tr></tbody></table>
+      <table class="totals"><tr><td>Total HT</td><td class="right">${money(ht)}</td></tr><tr><td>TVA (${rate.toString().replace(".", ",")} %)</td><td class="right">${money(vat)}</td></tr><tr class="grand"><td>Total TTC</td><td class="right">${money(ttc)}</td></tr></table>
+      <div class="payment"><strong>Règlement</strong><br>Mode de paiement : ${escapeHtml(invoice.paymentMethod || "À convenir")}<br>
+      ${companyProfile.iban ? `IBAN : ${escapeHtml(companyProfile.iban)}` : "Coordonnées de paiement à communiquer."}<br>
+      Date d'échéance : ${escapeHtml(invoice.dueDate || "À préciser")}</div>
+      <div class="footer">${escapeHtml(companyName)} · Facture générée avec ALR</div>
+      <script>window.onload=()=>window.print();</script></main></body></html>`;
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      setNotice("Autorisez les fenêtres pop-up pour télécharger le PDF.");
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+  };
+
+  const exportData = () => {
+    // Sauvegarde complète : modules + profil de l'entreprise.
+    const backup = {
+      app: "ALR",
+      backupVersion: 2,
+      exportedAt: new Date().toISOString(),
+      data,
+      companyProfile,
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "alr-sauvegarde.json";
+    link.click();
+    URL.revokeObjectURL(url);
+    setNotice("Sauvegarde téléchargée.");
+  };
+
+  const importData = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        // Accepte les anciennes sauvegardes et le nouveau format complet.
+        const importedData = parsed?.data && typeof parsed.data === "object"
+          ? parsed.data
+          : parsed;
+        setData({ ...emptyData, ...importedData });
+        if (parsed?.companyProfile && typeof parsed.companyProfile === "object") {
+          const importedProfile = { ...emptyCompanyProfile, ...parsed.companyProfile };
+          setCompanyProfile(importedProfile);
+          setProfileForm(importedProfile);
+        }
+        setNotice("Sauvegarde importée, avec le profil de l'entreprise si présent.");
+      } catch {
+        setNotice("Fichier de sauvegarde invalide.");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
+  };
+
+  return (
+    <div className="app" lang={language}>
+      {menuOpen && <button className="sidebar-overlay" aria-label="Fermer le menu" onClick={() => setMenuOpen(false)} />}
+      <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
+        <div className="brand">
+          <div className="brand-info">
+            <div className="logo">ALR</div>
+            <div><strong>Project ALR</strong><small>{t("Gestion des entreprises")}</small></div>
+          </div>
+          <button className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label="Fermer le menu">×</button>
+        </div>
+        <p className="menu-title">{t("MENU PRINCIPAL")}</p>
+        {modules.map(([id, name, icon]) => (
+          <button key={id} className={page === id ? "nav active" : "nav"} onClick={() => navigateTo(id)}>
+            <span>{icon}</span>{t(name)}
+          </button>
+        ))}
+        <div className="sidebar-bottom">
+          <small>ALR · Prototype</small>
+          <button className="nav" onClick={exportData}><span>⇩</span>{t("Exporter les données")}</button>
+          <label className="nav import-label"><span>⇧</span>{t("Importer une sauvegarde")}<input type="file" accept="application/json" onChange={importData} /></label>
+        </div>
+      </aside>
+
+      <main className="main">
+        <header className="topbar">
+          <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Ouvrir le menu" aria-expanded={menuOpen}>☰</button>
+          <h2>{t(current[1])}</h2>
+          {page !== "dashboard" && <button className="module-close" onClick={() => navigateTo("dashboard")} aria-label="Retour au tableau de bord" title="Retour au tableau de bord">×</button>}
+          <label className="language-picker" title="Language">
+            <span aria-hidden="true">🌐</span>
+            <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label="Language">
+              {Object.entries(languageNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+            </select>
+          </label>
+          <div className="avatar">A</div>
+        </header>
+
+        <section className="content">
+          <div className="welcome">
+            <p>{t("ESPACE ENTREPRISE")}</p>
+            <h1>{t("Bienvenue !")}</h1>
+            <span>{t("Gérez toute votre activité depuis un seul endroit.")}</span>
+          </div>
+
+          {page === "dashboard" ? (
+            <>
+              <h3>{t("Activité de l'entreprise")}</h3>
+              <div className="stats">
+                {[
+                  ["employees", "Employés", counts.employees],
+                  ["locations", "Sites", counts.locations],
+                  ["schedule", "Interventions aujourd'hui", counts.schedule],
+                  ["missions", "Missions en cours", counts.missions],
+                ].map(([id, name, value]) => (
+                  <button className="card stat-card" key={id} onClick={() => navigateTo(id)}>
+                    <span>{t(name)}</span><strong>{value}</strong><small>{t("Voir les détails →")}</small>
+                  </button>
+                ))}
+              </div>
+
+              <h3>{t("Modules de la plateforme")}</h3>
+              <div className="modules">
+                {modules.slice(1).map(([id, name, icon]) => (
+                  <button className="module" key={id} onClick={() => navigateTo(id)}>
+                    <span>{icon}</span>{t(name)}<b>→</b>
+                  </button>
+                ))}
+              </div>
+              <div className="dashboard-note">
+                <strong>{t("Suivi rapide")}</strong>
+                <p>{counts.absences} {t("signalement(s) à examiner")} · {counts.stockAlerts} {t("alerte(s) de stock.")}</p>
+              </div>
+            </>
+          ) : page === "company" ? (
+            <div className="company-profile card">
+              <div className="profile-heading">
+                <div>
+                  <h3>{t("Profil de l'entreprise")}</h3>
+                  <p>{t("Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.")}</p>
+                </div>
+                {!profileEditing && <button className="primary-button" onClick={() => { setProfileForm({ ...companyProfile }); setProfileEditing(true); }}>{t("Modifier le profil")}</button>}
+              </div>
+              {profileEditing ? (
+                <form onSubmit={saveCompanyProfile}>
+                  <div className="profile-form-grid">
+                    {[
+                      ["name", "Nom de l'entreprise", "text", true],
+                      ["logo", "Logo de l'entreprise", "file"],
+                      ["siret", "SIRET", "text"],
+                      ["address", "Adresse", "textarea"],
+                      ["postalCode", "Code postal", "text"],
+                      ["city", "Ville", "text"],
+                      ["phone", "Téléphone", "tel"],
+                      ["email", "E-mail", "email"],
+                      ["vatNumber", "TVA intracommunautaire", "text"],
+                      ["iban", "IBAN", "text"],
+                    ].map((field) => (
+                      <Field key={field[0]} field={field} value={profileForm[field[0]]} onChange={(key, value) => setProfileForm((old) => ({ ...old, [key]: value }))} language={language} />
+                    ))}
+                  </div>
+                  <p className="vat-note">Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.</p>
+                  <div className="modal-actions">
+                    <button type="button" className="secondary-button" onClick={() => setProfileEditing(false)}>{t("Annuler")}</button>
+                    <button type="submit" className="primary-button">{t("Enregistrer le profil")}</button>
+                  </div>
+                </form>
+              ) : (
+                <div className="profile-summary">
+                  <div className="profile-logo-box">
+                    {companyProfile.logo ? <img src={companyProfile.logo} alt="Logo de l'entreprise" /> : <div className="alr-mark"><span>ALR</span><small>SERVICES</small></div>}
+                  </div>
+                  <div className="profile-details">
+                    <h4>{companyProfile.name || "Nom de l'entreprise non renseigné"}</h4>
+                    <p>{companyProfile.siret ? `SIRET : ${companyProfile.siret}` : "SIRET non renseigné"}</p>
+                    <p>{[companyProfile.address, companyProfile.postalCode, companyProfile.city].filter(Boolean).join(", ") || "Adresse non renseignée"}</p>
+                    <p>{[companyProfile.phone, companyProfile.email].filter(Boolean).join(" · ") || "Coordonnées non renseignées"}</p>
+                    <p>{companyProfile.vatNumber ? `TVA : ${companyProfile.vatNumber}` : "Numéro de TVA non renseigné"}</p>
+                    <p>{companyProfile.iban ? `IBAN : ${companyProfile.iban}` : "IBAN non renseigné"}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : definition ? (
+            <>
+              <div className="section-heading">
+                <div><h3>{t(current[1])}</h3><p>{t("Gérez les informations et suivez leur évolution.")}</p></div>
+                <button className="primary-button" onClick={startAdd}>＋ {t("Ajouter")}</button>
+              </div>
+              <div className="toolbar">
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Rechercher...")} aria-label={t("Rechercher...")} />
+                <span>{rows.length} élément(s)</span>
+              </div>
+              {rows.length ? (
+                <div className="record-list">
+                  {rows.map((item) => (
+                    <article className="record-card" key={item.id}>
+                      <div className="record-main">
+                        <div className="record-icon">{current[2]}</div>
+                        <div className="record-text">
+                          <strong>{definition.summary(item) || "Sans titre"}</strong>
+                          <p>{definition.subtitle(item) || "Aucune information complémentaire"}</p>
+                        </div>
+                      </div>
+                      <div className="record-actions">
+                        {page === "quotes" && <button className="primary-button" onClick={() => downloadQuotePdf(item)}>PDF</button>}
+                        {page === "invoices" && <button className="primary-button" onClick={() => downloadInvoicePdf(item)}>PDF</button>}
+                        <button className="secondary-button" onClick={() => startEdit(item)}>{t("Modifier")}</button>
+                        <button className="danger-button" onClick={() => deleteItem(item)}>{t("Supprimer")}</button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : <div className="empty-state"><div>▤</div><h3>{t("Aucun élément pour le moment")}</h3><p>{t("Ajoutez votre premier élément pour commencer à utiliser ce module.")}</p><button className="primary-button" onClick={startAdd}>＋ {t("Ajouter")} {t(definition.singular)}</button></div>}
+            </>
+          ) : (
+            <div className="card page-card"><h3>{t("Rapports")}</h3>
+              <p>{t("Vue synthétique de l'activité enregistrée dans ALR.")}</p>
+              <div className="report-grid">
+                {Object.entries({ [t("Employés actifs")]: counts.employees, [t("Sites")]: counts.locations, [t("Créneaux aujourd'hui")]: counts.schedule, [t("Missions non terminées")]: counts.missions, [t("Signalements à examiner")]: counts.absences, [t("Alertes de stock")]: counts.stockAlerts }).map(([label, value]) => <div className="report-tile" key={label}><span>{label}</span><strong>{value}</strong></div>)}
+              </div>
+              <button className="primary-button" onClick={exportData}>{t("Exporter les données")}</button>
+            </div>
+          )}
+        </section>
+      </main>
+
+      {editing && definition && (
+        <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setEditing(null); }}>
+          <form className="modal" onSubmit={saveItem}>
+            <div className="modal-heading"><div><p>ALR · {current[1]}</p><h2>{editing === "new" ? `${t("Ajouter")} ${t(definition.singular)}` : t("Modifier l'élément")}</h2></div><button type="button" className="modal-close" onClick={() => setEditing(null)}>×</button></div>
+            <div className="form-grid">
+              {definition.fields.map((field) => <Field key={field[0]} field={field} value={form[field[0]]} onChange={(key, value) => setForm((old) => ({ ...old, [key]: value }))} language={language} />)}
+            </div>
+            {(page === "quotes" || page === "invoices") && <p className="vat-note">Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.</p>}
+            <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setEditing(null)}>{t("Annuler")}</button><button type="submit" className="primary-button">{t("Enregistrer")}</button></div>
+          </form>
+        </div>
+      )}
+      {notice && <div className="toast" role="status">{notice}</div>}
+    </div>
+  );
+}

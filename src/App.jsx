@@ -812,7 +812,7 @@ export default function App() {
       </aside>
 
       <main className="main">
-        {page !== "dashboard" && (
+        {page !== "dashboard" && !editing && (
           <button
             className="module-back-floating"
             onClick={() => navigateTo("dashboard")}
@@ -820,17 +820,17 @@ export default function App() {
             title={t("Retour au tableau de bord")}
             style={{
               position: "fixed",
-              right: "18px",
-              bottom: "calc(28px + env(safe-area-inset-bottom, 0px))",
+              right: "16px",
+              bottom: "calc(84px + env(safe-area-inset-bottom, 0px))",
               zIndex: 1100,
-              width: "58px",
-              height: "58px",
+              width: "50px",
+              height: "50px",
               border: "0",
               borderRadius: "50%",
               background: "#1769dc",
               color: "#fff",
               boxShadow: "0 5px 18px rgba(23, 105, 220, 0.32)",
-              fontSize: "30px",
+              fontSize: "26px",
               lineHeight: 1,
               display: "flex",
               alignItems: "center",

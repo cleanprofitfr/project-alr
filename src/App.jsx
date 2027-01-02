@@ -303,7 +303,18 @@ export default function App() {
 
   const startAdd = () => {
     setEditing("new");
-    setForm(page === "quotes" ? { date: today(), status: "Brouillon" } :
+    setForm(page === "quotes" ? {
+      date: today(),
+      status: "Brouillon",
+      vatRate: "20",
+      number: (() => {
+        const prefix = `ALR-${today().replaceAll("-", "")}-`;
+        const used = data.quotes.map((quote) => quote.number || "");
+        let sequence = 1;
+        while (used.includes(`${prefix}${String(sequence).padStart(3, "0")}`)) sequence += 1;
+        return `${prefix}${String(sequence).padStart(3, "0")}`;
+      })(),
+    } :
       page === "missions" ? { date: today(), status: "À faire", priority: "Normale" } :
       page === "absences" ? { date: today(), status: "À examiner" } :
       page === "employees" ? { status: "Actif" } : {});
@@ -374,7 +385,7 @@ export default function App() {
         body{font-family:Arial,Helvetica,sans-serif;color:#172b4d;margin:0;padding:34px;background:#fff;line-height:1.45;font-size:12px}
         .document{max-width:900px;margin:0 auto}
         .brand-row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:22px;border-bottom:2px solid #1769dc}
-        .brand-logo{max-width:170px;max-height:92px;object-fit:contain;display:block}
+        .brand-logo{max-width:170px;max-height:92px;object-fit:contain;display:block}.alr-mark{width:170px;height:76px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;color:#1769dc}.alr-mark span{font-size:38px;line-height:1;font-weight:800;letter-spacing:2px}.alr-mark small{font-size:9px;letter-spacing:2px;font-weight:bold;color:#6b7d94}
         .company{margin-left:auto;text-align:right;color:#52647b;font-size:11px;line-height:1.65}
         .company strong{display:block;color:#173b68;font-size:18px;margin-bottom:3px}
         .document-title{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:25px 0 18px}
@@ -397,7 +408,7 @@ export default function App() {
         .totals-wrap{display:flex;justify-content:flex-end;margin:18px 0}
         .totals{width:310px;margin:0}
         .totals td{padding:9px 10px}
-        .grand-total td{background:#1769dc;color:#fff;font-size:16px;font-weight:bold;border:0}
+        .grand-total td{background:#1769dc;color:#fff;font-size:18px;font-weight:bold;border:0;padding:13px 10px}
         .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:25px;padding-top:18px;border-top:1px solid #dfe7f1}
         .bottom-grid h2{font-size:12px;color:#173b68;margin:0 0 8px}
         .bottom-grid p{margin:3px 0;color:#52647b}
@@ -410,7 +421,7 @@ export default function App() {
         @media print{body{padding:0}.document{max-width:none}.brand-row{break-inside:avoid}.info-grid,.bottom-grid,.signature-grid{break-inside:avoid}.photo-grid img{break-inside:avoid}}
       </style></head><body><main class="document">
       <header class="brand-row">
-        ${quote.companyLogo ? `<img class="brand-logo" src="${quote.companyLogo}" alt="Logo de l'entreprise">` : `<div><strong style="font-size:23px;color:#1769dc">ALR</strong></div>`}
+        ${quote.companyLogo ? `<img class="brand-logo" src="${quote.companyLogo}" alt="Logo de l'entreprise">` : `<div class="alr-mark"><span>ALR</span><small>SERVICES</small></div>`}
         <div class="company">
           <strong>${escapeHtml(quote.companyName || "Votre entreprise")}</strong>
           ${escapeHtml(quote.companyAddress || "")}<br>
@@ -602,7 +613,7 @@ export default function App() {
             <div className="form-grid">
               {definition.fields.map((field) => <Field key={field[0]} field={field} value={form[field[0]]} onChange={(key, value) => setForm((old) => ({ ...old, [key]: value }))} />)}
             </div>
-            {page === "quotes" && <p className="vat-note">Le taux de TVA est à sélectionner selon la situation fiscale applicable à votre entreprise et à la prestation.</p>}
+            {page === "quotes" && <p className="vat-note">Les coordonnées de l'entreprise et le logo renseignés ici seront affichés sur le PDF. Le numéro de devis est proposé automatiquement et reste modifiable. Sélectionnez le taux de TVA applicable à votre situation.</p>}
             <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setEditing(null)}>Annuler</button><button type="submit" className="primary-button">Enregistrer</button></div>
           </form>
         </div>

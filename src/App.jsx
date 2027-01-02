@@ -11,6 +11,7 @@ const modules = [
   ["absences", "Absences et retards", "◷"],
   ["clients", "Clients", "♧"],
   ["quotes", "Devis", "▤"],
+  ["invoices", "Factures", "▧"],
   ["stock", "Stock et matériel", "▣"],
   ["reports", "Rapports", "▥"],
   ["company", "Profil de l'entreprise", "◉"],
@@ -18,7 +19,7 @@ const modules = [
 
 const emptyData = {
   employees: [], teams: [], locations: [], schedule: [], missions: [],
-  absences: [], clients: [], quotes: [], stock: [],
+  absences: [], clients: [], quotes: [], invoices: [], stock: [],
 };
 
 const definitions = {
@@ -138,6 +139,27 @@ const definitions = {
       ["paymentTerms", "Conditions de paiement", "text"],
       ["validity", "Validité du devis", "text"],
       ["status", "Statut", "select", true, ["Brouillon", "Envoyé", "Accepté", "Refusé"]],
+    ],
+    summary: (x) => `${x.number} · ${x.client}`,
+    subtitle: (x) => {
+      const rate = Number(x.vatRate ?? 20);
+      const ht = Number(x.amount || 0);
+      return `${ht.toFixed(2)} € HT · ${(ht * rate / 100).toFixed(2)} € TVA · ${(ht * (1 + rate / 100)).toFixed(2)} € TTC · ${x.status || "Brouillon"}`;
+    },
+  },
+  invoices: {
+    singular: "une facture",
+    fields: [
+      ["number", "Numéro de facture", "text", true],
+      ["client", "Client", "text", true],
+      ["clientAddress", "Adresse du client", "textarea"],
+      ["date", "Date de facture", "date", true],
+      ["dueDate", "Date d'échéance", "date"],
+      ["description", "Prestation / détail", "textarea", true],
+      ["amount", "Montant HT (€)", "number", true],
+      ["vatRate", "Taux de TVA", "select", true, ["20", "10", "5.5", "0"]],
+      ["status", "Statut", "select", true, ["Brouillon", "Envoyée", "Payée", "En retard"]],
+      ["paymentMethod", "Mode de paiement", "select", false, ["Virement", "Carte bancaire", "Chèque", "Espèces", "Autre"]],
     ],
     summary: (x) => `${x.number} · ${x.client}`,
     subtitle: (x) => {
@@ -343,6 +365,18 @@ export default function App() {
         return `${prefix}${String(sequence).padStart(3, "0")}`;
       })(),
     } :
+      page === "invoices" ? {
+        date: today(),
+        status: "Brouillon",
+        vatRate: "20",
+        number: (() => {
+          const prefix = `ALR-F-${today().replaceAll("-", "")}-`;
+          const used = data.invoices.map((invoice) => invoice.number || "");
+          let sequence = 1;
+          while (used.includes(`${prefix}${String(sequence).padStart(3, "0")}`)) sequence += 1;
+          return `${prefix}${String(sequence).padStart(3, "0")}`;
+        })(),
+      } :
       page === "missions" ? { date: today(), status: "À faire", priority: "Normale" } :
       page === "absences" ? { date: today(), status: "À examiner" } :
       page === "employees" ? { status: "Actif" } : {});
@@ -362,7 +396,7 @@ export default function App() {
       return;
     }
     const item = { ...form, id: editing === "new" ? makeId() : editing, updatedAt: new Date().toISOString() };
-    if (page === "quotes" || page === "stock") {
+    if (page === "quotes" || page === "invoices" || page === "stock") {
       if (form.amount !== undefined) item.amount = Number(form.amount);
       if (form.quantity !== undefined) item.quantity = Number(form.quantity);
     }
@@ -492,6 +526,62 @@ export default function App() {
       <div class="footer">${escapeHtml(companyName)} · Document généré avec ALR</div>
       <script>window.onload=()=>window.print();</script>
       </main></body></html>`;
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      setNotice("Autorisez les fenêtres pop-up pour télécharger le PDF.");
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+  };
+
+  const downloadInvoicePdf = (invoice) => {
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[char]));
+    const ht = Number(invoice.amount || 0);
+    const rate = Number(invoice.vatRate ?? 20);
+    const vat = ht * rate / 100;
+    const ttc = ht + vat;
+    const money = (value) => `${value.toFixed(2).replace(".", ",")} €`;
+    const companyName = companyProfile.name || "Votre entreprise";
+    const companyAddress = [companyProfile.address, [companyProfile.postalCode, companyProfile.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Facture ${escapeHtml(invoice.number)}</title>
+      <style>
+        *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#172b4d;margin:0;padding:34px;background:#fff;line-height:1.45;font-size:12px}
+        .document{max-width:900px;margin:0 auto}.brand-row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:22px;border-bottom:2px solid #1769dc}
+        .brand-logo{max-width:170px;max-height:92px;object-fit:contain;display:block}.alr-mark{width:170px;height:76px;display:flex;flex-direction:column;justify-content:center;color:#1769dc}
+        .alr-mark span{font-size:38px;line-height:1;font-weight:800;letter-spacing:2px}.alr-mark small{font-size:9px;letter-spacing:2px;font-weight:bold;color:#6b7d94}
+        .company{margin-left:auto;text-align:right;color:#52647b;font-size:11px;line-height:1.65}.company strong{display:block;color:#173b68;font-size:18px;margin-bottom:3px}
+        .title{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:25px 0 18px}h1{font-size:28px;letter-spacing:1px;color:#173b68;margin:0}
+        .meta{text-align:right;color:#61738a;line-height:1.7}.pill{display:inline-block;padding:7px 12px;border-radius:20px;background:#edf4ff;color:#1769dc;font-weight:bold}
+        .info{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 24px}.box{padding:15px 16px;border:1px solid #dfe7f1;border-radius:10px;min-height:88px}
+        .eyebrow{font-size:9px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#7a8ba1;margin-bottom:8px}.box strong{display:block;font-size:14px;color:#173b68;margin-bottom:5px}
+        table{width:100%;border-collapse:collapse;margin:18px 0}th{background:#edf4ff;color:#173b68;text-align:left;font-size:11px}th,td{padding:12px 11px;border-bottom:1px solid #e1e8f1}.right{text-align:right}
+        .totals{width:310px;margin:18px 0 18px auto}.totals td{padding:9px 10px}.grand td{background:#1769dc;color:#fff;font-size:18px;font-weight:bold;border:0;padding:13px 10px}
+        .payment{margin-top:30px;padding:15px;border:1px solid #dfe7f1;border-radius:9px;color:#52647b}.payment strong{color:#173b68}
+        .footer{margin-top:35px;text-align:center;color:#8a98a9;font-size:9px}
+        @page{size:A4;margin:12mm}@media print{body{padding:0}.document{max-width:none}.brand-row,.info,.payment{break-inside:avoid}}
+      </style></head><body><main class="document">
+      <header class="brand-row">
+        ${companyProfile.logo ? `<img class="brand-logo" src="${companyProfile.logo}" alt="Logo de l'entreprise">` : `<div class="alr-mark"><span>ALR</span><small>SERVICES</small></div>`}
+        <div class="company"><strong>${escapeHtml(companyName)}</strong>${escapeHtml(companyAddress)}<br>
+          ${escapeHtml(companyProfile.phone || "")}${companyProfile.phone && companyProfile.email ? " · " : ""}${escapeHtml(companyProfile.email || "")}
+          ${companyProfile.siret ? `<br>SIRET : ${escapeHtml(companyProfile.siret)}` : ""}${companyProfile.vatNumber ? `<br>TVA : ${escapeHtml(companyProfile.vatNumber)}` : ""}
+        </div>
+      </header>
+      <section class="title"><h1>FACTURE</h1><div class="meta"><span class="pill">N° ${escapeHtml(invoice.number)}</span><br>Date : ${escapeHtml(invoice.date)}<br>Échéance : ${escapeHtml(invoice.dueDate || "—")}<br>Statut : ${escapeHtml(invoice.status)}</div></section>
+      <section class="info"><div class="box"><div class="eyebrow">Facturé à</div><strong>${escapeHtml(invoice.client)}</strong>${escapeHtml(invoice.clientAddress || "")}</div>
+      <div class="box"><div class="eyebrow">Prestation</div><strong>${escapeHtml(invoice.description)}</strong></div></section>
+      <table><thead><tr><th>Désignation</th><th class="right">Quantité</th><th class="right">Prix unitaire HT</th><th class="right">Total HT</th></tr></thead>
+      <tbody><tr><td>${escapeHtml(invoice.description)}</td><td class="right">1</td><td class="right">${money(ht)}</td><td class="right">${money(ht)}</td></tr></tbody></table>
+      <table class="totals"><tr><td>Total HT</td><td class="right">${money(ht)}</td></tr><tr><td>TVA (${rate.toString().replace(".", ",")} %)</td><td class="right">${money(vat)}</td></tr><tr class="grand"><td>Total TTC</td><td class="right">${money(ttc)}</td></tr></table>
+      <div class="payment"><strong>Règlement</strong><br>Mode de paiement : ${escapeHtml(invoice.paymentMethod || "À convenir")}<br>
+      ${companyProfile.iban ? `IBAN : ${escapeHtml(companyProfile.iban)}` : "Coordonnées de paiement à communiquer."}<br>
+      Date d'échéance : ${escapeHtml(invoice.dueDate || "À préciser")}</div>
+      <div class="footer">${escapeHtml(companyName)} · Facture générée avec ALR</div>
+      <script>window.onload=()=>window.print();</script></main></body></html>`;
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
       setNotice("Autorisez les fenêtres pop-up pour télécharger le PDF.");
@@ -670,6 +760,7 @@ export default function App() {
                       </div>
                       <div className="record-actions">
                         {page === "quotes" && <button className="primary-button" onClick={() => downloadQuotePdf(item)}>PDF</button>}
+                        {page === "invoices" && <button className="primary-button" onClick={() => downloadInvoicePdf(item)}>PDF</button>}
                         <button className="secondary-button" onClick={() => startEdit(item)}>Modifier</button>
                         <button className="danger-button" onClick={() => deleteItem(item)}>Supprimer</button>
                       </div>
@@ -697,7 +788,7 @@ export default function App() {
             <div className="form-grid">
               {definition.fields.map((field) => <Field key={field[0]} field={field} value={form[field[0]]} onChange={(key, value) => setForm((old) => ({ ...old, [key]: value }))} />)}
             </div>
-            {page === "quotes" && <p className="vat-note">Les coordonnées de l'entreprise et le logo renseignés ici seront affichés sur le PDF. Le numéro de devis est proposé automatiquement et reste modifiable. Sélectionnez le taux de TVA applicable à votre situation.</p>}
+            {(page === "quotes" || page === "invoices") && <p className="vat-note">Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.</p>}
             <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setEditing(null)}>Annuler</button><button type="submit" className="primary-button">Enregistrer</button></div>
           </form>
         </div>

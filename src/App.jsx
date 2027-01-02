@@ -242,7 +242,96 @@ const formatDocumentMoney = (value, language, currency = "EUR") => new Intl.Numb
 const formatDocumentDate = (value, language) => { if (!value) return "—"; const date = new Date(`${value}T12:00:00`); return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(documentLocale[language] || "fr-FR", { dateStyle:"medium" }).format(date); };
 
 const languageNames = {fr:"Français",ro:"Română",en:"English",de:"Deutsch",es:"Español",it:"Italiano",pt:"Português"};
-const translate = (language, value) => translations[language]?.[value] || value;
+const extraTranslations = {
+  ro: {
+    "Interventions aujourd'hui":"Intervenții astăzi", "Missions en cours":"Sarcini în desfășurare", "élément(s)":"element(e)",
+    "Veuillez remplir tous les champs obligatoires.":"Vă rugăm să completați toate câmpurile obligatorii.", "Élément ajouté.":"Element adăugat.", "Modifications enregistrées.":"Modificările au fost salvate.",
+    "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"Ștergeți acest element? Acțiunea este definitivă pe acest dispozitiv.", "Élément supprimé.":"Element șters.",
+    "Profil de l'entreprise enregistré sur cet appareil.":"Profilul firmei a fost salvat pe acest dispozitiv.", "Sauvegarde téléchargée.":"Copia de siguranță a fost descărcată.",
+    "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Copia de siguranță a fost importată, inclusiv profilul firmei dacă era prezent.", "Fichier de sauvegarde invalide.":"Fișier de backup invalid.",
+    "Fermer le menu":"Închide meniul", "Ouvrir le menu":"Deschide meniul", "Retour au tableau de bord":"Înapoi la panoul de control", "Language":"Limbă",
+    "Nom de l'entreprise":"Numele firmei", "Logo de l'entreprise":"Logo-ul firmei", "TVA intracommunautaire":"Cod TVA intracomunitar", "Interventions aujourd'hui":"Intervenții astăzi",
+    "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"Aceste informații sunt salvate momentan în memoria locală a acestui browser. Ele nu sunt încă sincronizate între dispozitive sau utilizatori.",
+    "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"Logo-ul și datele de contact din profilul firmei vor fi incluse în PDF. Numărul este generat automat și poate fi modificat. Verificați cota TVA aplicabilă înainte de emitere.",
+    "Choisissez un logo de 2 Mo maximum.":"Alegeți un logo de maximum 2 MB.", "Aperçu du logo":"Previzualizare logo", "Retirer le logo":"Elimină logo-ul", "Impossible de lire une des photos.":"Una dintre fotografii nu a putut fi citită.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Până la 4 fotografii. Acestea vor fi optimizate pentru documentul PDF.", "Retirer la photo":"Elimină fotografia"
+  },
+  en: {
+    "Interventions aujourd'hui":"Today's jobs", "Missions en cours":"Tasks in progress", "Veuillez remplir tous les champs obligatoires.":"Please fill in all required fields.", "Élément ajouté.":"Item added.", "Modifications enregistrées.":"Changes saved.",
+    "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"Delete this item? This action is permanent on this device.", "Élément supprimé.":"Item deleted.", "Profil de l'entreprise enregistré sur cet appareil.":"Company profile saved on this device.",
+    "Sauvegarde téléchargée.":"Backup downloaded.", "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Backup imported, including the company profile if present.", "Fichier de sauvegarde invalide.":"Invalid backup file.",
+    "Fermer le menu":"Close menu", "Ouvrir le menu":"Open menu", "Retour au tableau de bord":"Back to dashboard", "Language":"Language", "Nom de l'entreprise":"Company name", "Logo de l'entreprise":"Company logo",
+    "TVA intracommunautaire":"EU VAT number", "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"This information is currently stored locally in this browser. It is not yet synchronised across devices or users.",
+    "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"The company logo and contact details from the company profile will appear in the PDF. The number is generated automatically and can be edited. Check the applicable VAT rate before issuing.",
+    "Choisissez un logo de 2 Mo maximum.":"Choose a logo no larger than 2 MB.", "Aperçu du logo":"Logo preview", "Retirer le logo":"Remove logo", "Impossible de lire une des photos.":"One of the photos could not be read.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Up to 4 photos. They will be optimised for the PDF document.", "Retirer la photo":"Remove photo"
+  },
+  de: {
+    "Interventions aujourd'hui":"Heutige Einsätze", "Missions en cours":"Laufende Aufgaben", "Veuillez remplir tous les champs obligatoires.":"Bitte füllen Sie alle Pflichtfelder aus.", "Élément ajouté.":"Eintrag hinzugefügt.", "Modifications enregistrées.":"Änderungen gespeichert.",
+    "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"Diesen Eintrag löschen? Diese Aktion ist auf diesem Gerät endgültig.", "Élément supprimé.":"Eintrag gelöscht.", "Profil de l'entreprise enregistré sur cet appareil.":"Unternehmensprofil auf diesem Gerät gespeichert.", "Sauvegarde téléchargée.":"Sicherung heruntergeladen.", "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Sicherung importiert, einschließlich Unternehmensprofil, falls vorhanden.", "Fichier de sauvegarde invalide.":"Ungültige Sicherungsdatei.",
+    "Fermer le menu":"Menü schließen", "Ouvrir le menu":"Menü öffnen", "Retour au tableau de bord":"Zurück zum Dashboard", "Language":"Sprache", "Nom de l'entreprise":"Firmenname", "Logo de l'entreprise":"Firmenlogo", "TVA intracommunautaire":"Umsatzsteuer-ID",
+    "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"Diese Informationen werden derzeit lokal in diesem Browser gespeichert. Sie werden noch nicht zwischen Geräten oder Benutzern synchronisiert.",
+    "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"Das Logo und die Kontaktdaten aus dem Unternehmensprofil werden in das PDF übernommen. Die Nummer wird automatisch vorgeschlagen und kann geändert werden. Prüfen Sie vor der Ausstellung den geltenden Mehrwertsteuersatz.",
+    "Choisissez un logo de 2 Mo maximum.":"Wählen Sie ein Logo mit höchstens 2 MB.", "Aperçu du logo":"Logo-Vorschau", "Retirer le logo":"Logo entfernen", "Impossible de lire une des photos.":"Ein Foto konnte nicht gelesen werden.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Bis zu 4 Fotos. Sie werden für das PDF optimiert.", "Retirer la photo":"Foto entfernen"
+  },
+  es: {
+    "Interventions aujourd'hui":"Servicios de hoy", "Missions en cours":"Tareas en curso", "Veuillez remplir tous les champs obligatoires.":"Complete todos los campos obligatorios.", "Élément ajouté.":"Elemento añadido.", "Modifications enregistrées.":"Cambios guardados.",
+    "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"¿Eliminar este elemento? Esta acción es definitiva en este dispositivo.", "Élément supprimé.":"Elemento eliminado.", "Profil de l'entreprise enregistré sur cet appareil.":"Perfil de la empresa guardado en este dispositivo.", "Sauvegarde téléchargée.":"Copia de seguridad descargada.", "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Copia de seguridad importada, incluido el perfil de la empresa si estaba presente.", "Fichier de sauvegarde invalide.":"Archivo de copia de seguridad no válido.",
+    "Fermer le menu":"Cerrar menú", "Ouvrir le menu":"Abrir menú", "Retour au tableau de bord":"Volver al panel", "Language":"Idioma", "Nom de l'entreprise":"Nombre de la empresa", "Logo de l'entreprise":"Logotipo de la empresa", "TVA intracommunautaire":"NIF-IVA intracomunitario",
+    "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"Esta información está guardada localmente en este navegador. Todavía no está sincronizada entre distintos dispositivos o usuarios.",
+    "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"El logotipo y los datos de contacto del perfil de la empresa aparecerán en el PDF. El número se propone automáticamente y se puede modificar. Compruebe el tipo de IVA aplicable antes de emitirlo.",
+    "Choisissez un logo de 2 Mo maximum.":"Elija un logotipo de un máximo de 2 MB.", "Aperçu du logo":"Vista previa del logotipo", "Retirer le logo":"Quitar logotipo", "Impossible de lire une des photos.":"No se pudo leer una de las fotos.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Hasta 4 fotos. Se optimizarán para el documento PDF.", "Retirer la photo":"Quitar foto"
+  },
+  it: {
+    "Interventions aujourd'hui":"Interventi di oggi", "Missions en cours":"Attività in corso", "Veuillez remplir tous les champs obligatoires.":"Compilare tutti i campi obbligatori.", "Élément ajouté.":"Elemento aggiunto.", "Modifications enregistrées.":"Modifiche salvate.",
+    "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"Eliminare questo elemento? L'azione è definitiva su questo dispositivo.", "Élément supprimé.":"Elemento eliminato.", "Profil de l'entreprise enregistré sur cet appareil.":"Profilo aziendale salvato su questo dispositivo.", "Sauvegarde téléchargée.":"Backup scaricato.", "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Backup importato, incluso il profilo aziendale se presente.", "Fichier de sauvegarde invalide.":"File di backup non valido.",
+    "Fermer le menu":"Chiudi menu", "Ouvrir le menu":"Apri menu", "Retour au tableau de bord":"Torna alla dashboard", "Language":"Lingua", "Nom de l'entreprise":"Nome dell'azienda", "Logo de l'entreprise":"Logo aziendale", "TVA intracommunautaire":"Partita IVA intracomunitaria",
+    "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"Queste informazioni sono attualmente salvate nella memoria locale di questo browser. Non sono ancora sincronizzate tra dispositivi o utenti.",
+    "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"Il logo e i recapiti del profilo aziendale saranno inclusi nel PDF. Il numero viene proposto automaticamente e può essere modificato. Verificare l'aliquota IVA applicabile prima dell'emissione.",
+    "Choisissez un logo de 2 Mo maximum.":"Scegliere un logo di massimo 2 MB.", "Aperçu du logo":"Anteprima del logo", "Retirer le logo":"Rimuovi logo", "Impossible de lire une des photos.":"Impossibile leggere una delle foto.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Fino a 4 foto. Saranno ottimizzate per il documento PDF.", "Retirer la photo":"Rimuovi foto"
+  },
+  pt: {
+    "Interventions aujourd'hui":"Serviços de hoje", "Missions en cours":"Tarefas em curso", "Veuillez remplir tous les champs obligatoires.":"Preencha todos os campos obrigatórios.", "Élément ajouté.":"Elemento adicionado.", "Modifications enregistrées.":"Alterações guardadas.",
+    "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"Eliminar este elemento? Esta ação é definitiva neste dispositivo.", "Élément supprimé.":"Elemento eliminado.", "Profil de l'entreprise enregistré sur cet appareil.":"Perfil da empresa guardado neste dispositivo.", "Sauvegarde téléchargée.":"Cópia de segurança transferida.", "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Cópia de segurança importada, incluindo o perfil da empresa se existir.", "Fichier de sauvegarde invalide.":"Ficheiro de cópia de segurança inválido.",
+    "Fermer le menu":"Fechar menu", "Ouvrir le menu":"Abrir menu", "Retour au tableau de bord":"Voltar ao painel", "Language":"Idioma", "Nom de l'entreprise":"Nome da empresa", "Logo de l'entreprise":"Logótipo da empresa", "TVA intracommunautaire":"Número de IVA intracomunitário",
+    "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"Estas informações estão atualmente guardadas localmente neste navegador. Ainda não estão sincronizadas entre dispositivos ou utilizadores.",
+    "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"O logótipo e os contactos do perfil da empresa serão incluídos no PDF. O número é sugerido automaticamente e pode ser alterado. Verifique a taxa de IVA aplicável antes da emissão.",
+    "Choisissez un logo de 2 Mo maximum.":"Escolha um logótipo com, no máximo, 2 MB.", "Aperçu du logo":"Pré-visualização do logótipo", "Retirer le logo":"Remover logótipo", "Impossible de lire une des photos.":"Não foi possível ler uma das fotografias.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Até 4 fotografias. Serão otimizadas para o documento PDF.", "Retirer la photo":"Remover fotografia"
+  }
+};
+
+// ALR i18n completion: translations for remaining interface messages and labels.
+const alrTranslationCompletion = {
+  ro: {
+    "Project ALR":"Proiectul ALR", "ALR · Prototype":"ALR · Prototip", "SERVICES":"SERVICII", "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"Aceste informații sunt salvate momentan în memoria locală a acestui browser. Ele nu sunt încă sincronizate între mai multe dispozitive sau utilizatori.", "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"Logo-ul și datele de contact din profilul firmei vor fi incluse în PDF. Numărul este propus automat și poate fi modificat. Verificați cota TVA aplicabilă înainte de emitere.", "Fermer le menu":"Închide meniul", "Ouvrir le menu":"Deschide meniul", "Language":"Limbă", "Nom de l'entreprise":"Numele firmei", "Logo de l'entreprise":"Logo-ul firmei", "TVA intracommunautaire":"TVA intracomunitară", "Choisissez un logo de 2 Mo maximum.":"Alegeți un logo de maximum 2 MB.", "Aperçu du logo":"Previzualizare logo", "Retirer le logo":"Elimină logo-ul", "Impossible de lire une des photos.":"Una dintre fotografii nu a putut fi citită.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Maximum 4 fotografii. Acestea vor fi optimizate pentru documentul PDF.", "Retirer la photo":"Elimină fotografia", "Interventions aujourd'hui":"Intervenții astăzi", "Missions en cours":"Sarcini în desfășurare", "Veuillez remplir tous les champs obligatoires.":"Completați toate câmpurile obligatorii.", "Élément ajouté.":"Element adăugat.", "Modifications enregistrées.":"Modificările au fost salvate.", "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"Ștergeți acest element? Acțiunea este definitivă pe acest dispozitiv.", "Élément supprimé.":"Element șters.", "Profil de l'entreprise enregistré sur cet appareil.":"Profilul firmei a fost salvat pe acest dispozitiv.", "Sauvegarde téléchargée.":"Copia de siguranță a fost descărcată.", "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Copia de siguranță a fost importată, inclusiv profilul firmei dacă era prezent.", "Fichier de sauvegarde invalide.":"Fișier de backup invalid."
+  },
+  en: {
+    "Project ALR":"ALR Project", "ALR · Prototype":"ALR · Prototype", "SERVICES":"SERVICES", "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"This information is currently stored locally in this browser. It is not yet synchronised across multiple devices or users.", "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"The company logo and contact details from the company profile will be included in the PDF. The number is suggested automatically and can be changed. Check the applicable VAT rate before issuing.", "Fermer le menu":"Close menu", "Ouvrir le menu":"Open menu", "Language":"Language", "Nom de l'entreprise":"Company name", "Logo de l'entreprise":"Company logo", "TVA intracommunautaire":"EU VAT number", "Choisissez un logo de 2 Mo maximum.":"Choose a logo no larger than 2 MB.", "Aperçu du logo":"Logo preview", "Retirer le logo":"Remove logo", "Impossible de lire une des photos.":"One of the photos could not be read.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Up to 4 photos. They will be optimised for the PDF document.", "Retirer la photo":"Remove photo", "Interventions aujourd'hui":"Today's jobs", "Missions en cours":"Tasks in progress", "Veuillez remplir tous les champs obligatoires.":"Please complete all required fields.", "Élément ajouté.":"Item added.", "Modifications enregistrées.":"Changes saved.", "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"Delete this item? This action is permanent on this device.", "Élément supprimé.":"Item deleted.", "Profil de l'entreprise enregistré sur cet appareil.":"Company profile saved on this device.", "Sauvegarde téléchargée.":"Backup downloaded.", "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Backup imported, including the company profile if present.", "Fichier de sauvegarde invalide.":"Invalid backup file."
+  },
+  de: {
+    "Project ALR":"ALR-Projekt", "ALR · Prototype":"ALR · Prototyp", "SERVICES":"DIENSTLEISTUNGEN", "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"Diese Informationen werden derzeit lokal in diesem Browser gespeichert. Sie werden noch nicht zwischen mehreren Geräten oder Benutzern synchronisiert.", "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"Das Firmenlogo und die Kontaktdaten aus dem Unternehmensprofil werden in das PDF übernommen. Die Nummer wird automatisch vorgeschlagen und kann geändert werden. Prüfen Sie vor der Ausstellung den geltenden Mehrwertsteuersatz.", "Fermer le menu":"Menü schließen", "Ouvrir le menu":"Menü öffnen", "Language":"Sprache", "Nom de l'entreprise":"Unternehmensname", "Logo de l'entreprise":"Unternehmenslogo", "TVA intracommunautaire":"Umsatzsteuer-Identifikationsnummer", "Choisissez un logo de 2 Mo maximum.":"Wählen Sie ein Logo mit höchstens 2 MB.", "Aperçu du logo":"Logo-Vorschau", "Retirer le logo":"Logo entfernen", "Impossible de lire une des photos.":"Eines der Fotos konnte nicht gelesen werden.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Bis zu 4 Fotos. Sie werden für das PDF-Dokument optimiert.", "Retirer la photo":"Foto entfernen", "Interventions aujourd'hui":"Einsätze heute", "Missions en cours":"Laufende Aufgaben", "Veuillez remplir tous les champs obligatoires.":"Bitte füllen Sie alle Pflichtfelder aus.", "Élément ajouté.":"Eintrag hinzugefügt.", "Modifications enregistrées.":"Änderungen gespeichert.", "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"Diesen Eintrag löschen? Diese Aktion ist auf diesem Gerät endgültig.", "Élément supprimé.":"Eintrag gelöscht.", "Profil de l'entreprise enregistré sur cet appareil.":"Unternehmensprofil auf diesem Gerät gespeichert.", "Sauvegarde téléchargée.":"Sicherung heruntergeladen.", "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Sicherung importiert, einschließlich des Unternehmensprofils, falls vorhanden.", "Fichier de sauvegarde invalide.":"Ungültige Sicherungsdatei."
+  },
+  es: {
+    "Project ALR":"Proyecto ALR", "ALR · Prototype":"ALR · Prototipo", "SERVICES":"SERVICIOS", "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"Esta información está guardada actualmente de forma local en este navegador. Todavía no está sincronizada entre varios dispositivos o usuarios.", "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"El logotipo y los datos de contacto del perfil de la empresa se incluirán en el PDF. El número se propone automáticamente y se puede modificar. Compruebe el tipo de IVA aplicable antes de emitirlo.", "Fermer le menu":"Cerrar menú", "Ouvrir le menu":"Abrir menú", "Language":"Idioma", "Nom de l'entreprise":"Nombre de la empresa", "Logo de l'entreprise":"Logotipo de la empresa", "TVA intracommunautaire":"IVA intracomunitario", "Choisissez un logo de 2 Mo maximum.":"Elija un logotipo de un máximo de 2 MB.", "Aperçu du logo":"Vista previa del logotipo", "Retirer le logo":"Quitar logotipo", "Impossible de lire une des photos.":"No se pudo leer una de las fotos.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Hasta 4 fotos. Se optimizarán para el documento PDF.", "Retirer la photo":"Quitar foto", "Interventions aujourd'hui":"Servicios de hoy", "Missions en cours":"Tareas en curso", "Veuillez remplir tous les champs obligatoires.":"Complete todos los campos obligatorios.", "Élément ajouté.":"Elemento añadido.", "Modifications enregistrées.":"Cambios guardados.", "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"¿Eliminar este elemento? Esta acción es definitiva en este dispositivo.", "Élément supprimé.":"Elemento eliminado.", "Profil de l'entreprise enregistré sur cet appareil.":"Perfil de la empresa guardado en este dispositivo.", "Sauvegarde téléchargée.":"Copia de seguridad descargada.", "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Copia de seguridad importada, incluido el perfil de la empresa si estaba presente.", "Fichier de sauvegarde invalide.":"Archivo de copia de seguridad no válido."
+  },
+  it: {
+    "Project ALR":"Progetto ALR", "ALR · Prototype":"ALR · Prototipo", "SERVICES":"SERVIZI", "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"Queste informazioni sono attualmente salvate localmente in questo browser. Non sono ancora sincronizzate tra più dispositivi o utenti.", "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"Il logo e i recapiti del profilo aziendale saranno inclusi nel PDF. Il numero viene proposto automaticamente e può essere modificato. Verificare l'aliquota IVA applicabile prima dell'emissione.", "Fermer le menu":"Chiudi menu", "Ouvrir le menu":"Apri menu", "Language":"Lingua", "Nom de l'entreprise":"Nome dell'azienda", "Logo de l'entreprise":"Logo aziendale", "TVA intracommunautaire":"Partita IVA intracomunitaria", "Choisissez un logo de 2 Mo maximum.":"Scegliere un logo di massimo 2 MB.", "Aperçu du logo":"Anteprima del logo", "Retirer le logo":"Rimuovi logo", "Impossible de lire une des photos.":"Impossibile leggere una delle foto.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Fino a 4 foto. Saranno ottimizzate per il documento PDF.", "Retirer la photo":"Rimuovi foto", "Interventions aujourd'hui":"Interventi di oggi", "Missions en cours":"Attività in corso", "Veuillez remplir tous les champs obligatoires.":"Compilare tutti i campi obbligatori.", "Élément ajouté.":"Elemento aggiunto.", "Modifications enregistrées.":"Modifiche salvate.", "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"Eliminare questo elemento? L'azione è definitiva su questo dispositivo.", "Élément supprimé.":"Elemento eliminato.", "Profil de l'entreprise enregistré sur cet appareil.":"Profilo aziendale salvato su questo dispositivo.", "Sauvegarde téléchargée.":"Backup scaricato.", "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Backup importato, incluso il profilo aziendale se presente.", "Fichier de sauvegarde invalide.":"File di backup non valido."
+  },
+  pt: {
+    "Project ALR":"Projeto ALR", "ALR · Prototype":"ALR · Protótipo", "SERVICES":"SERVIÇOS", "Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.":"Estas informações estão atualmente guardadas localmente neste navegador. Ainda não estão sincronizadas entre vários dispositivos ou utilizadores.", "Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.":"O logótipo e os contactos do perfil da empresa serão incluídos no PDF. O número é sugerido automaticamente e pode ser alterado. Verifique a taxa de IVA aplicável antes da emissão.", "Fermer le menu":"Fechar menu", "Ouvrir le menu":"Abrir menu", "Language":"Idioma", "Nom de l'entreprise":"Nome da empresa", "Logo de l'entreprise":"Logótipo da empresa", "TVA intracommunautaire":"Número de IVA intracomunitário", "Choisissez un logo de 2 Mo maximum.":"Escolha um logótipo com, no máximo, 2 MB.", "Aperçu du logo":"Pré-visualização do logótipo", "Retirer le logo":"Remover logótipo", "Impossible de lire une des photos.":"Não foi possível ler uma das fotografias.", "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.":"Até 4 fotografias. Serão otimizadas para o documento PDF.", "Retirer la photo":"Remover fotografia", "Interventions aujourd'hui":"Serviços de hoje", "Missions en cours":"Tarefas em curso", "Veuillez remplir tous les champs obligatoires.":"Preencha todos os campos obrigatórios.", "Élément ajouté.":"Elemento adicionado.", "Modifications enregistrées.":"Alterações guardadas.", "Supprimer cet élément ? Cette action est définitive sur cet appareil.":"Eliminar este elemento? Esta ação é definitiva neste dispositivo.", "Élément supprimé.":"Elemento eliminado.", "Profil de l'entreprise enregistré sur cet appareil.":"Perfil da empresa guardado neste dispositivo.", "Sauvegarde téléchargée.":"Cópia de segurança transferida.", "Sauvegarde importée, avec le profil de l'entreprise si présent.":"Cópia de segurança importada, incluindo o perfil da empresa, se existir.", "Fichier de sauvegarde invalide.":"Ficheiro de cópia de segurança inválido."
+  }
+};
+Object.entries(alrTranslationCompletion).forEach(([locale, entries]) => {
+  extraTranslations[locale] = { ...(extraTranslations[locale] || {}), ...entries };
+});
+
+// ALR translation coverage: dynamic singular labels and dashboard helper text.
+extraTranslations.ro = { ...(extraTranslations.ro || {}), ...{"un employé": "un angajat", "une équipe": "o echipă", "un site": "o locație", "un créneau": "un interval", "une mission": "o sarcină", "un signalement": "o raportare", "un client": "un client", "un devis": "un deviz", "une facture": "o factură", "un article": "un articol", "Modifier l'élément": "Modifică elementul", "Adresse non renseignée": "Adresă nespecificată", "Coordonnées non renseignées": "Date de contact nespecificate", "IBAN non renseigné": "IBAN nespecificat", "Nom de l'entreprise non renseigné": "Numele firmei nespecificat", "Numéro de TVA non renseigné": "Numărul TVA nespecificat", "SIRET non renseigné": "SIRET nespecificat", "Sans titre": "Fără titlu", "Aucune information complémentaire": "Nicio informație suplimentară", "Voir les détails →": "Vezi detaliile →", "Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.": "Completați aceste informații o singură dată. Vor fi preluate automat în următoarele devize PDF.", "Vue synthétique de l'activité enregistrée dans ALR.": "Vedere de ansamblu a activității înregistrate în ALR.", "alerte(s) de stock.": "alertă(e) de stoc.", "signalement(s) à examiner": "raportare(ări) de verificat", "élément(s)": "element(e)", "Employés actifs": "Angajați activi", "Créneaux aujourd'hui": "Intervale astăzi", "Missions non terminées": "Sarcini neterminate", "Alertes de stock": "Alerte de stoc", "Signalements à examiner": "Raportări de verificat"} };
+extraTranslations.en = { ...(extraTranslations.en || {}), ...{"un employé": "an employee", "une équipe": "a team", "un site": "a location", "un créneau": "a time slot", "une mission": "a task", "un signalement": "a report", "un client": "a client", "un devis": "a quote", "une facture": "an invoice", "un article": "an item", "Modifier l'élément": "Edit item", "Adresse non renseignée": "Address not provided", "Coordonnées non renseignées": "Contact details not provided", "IBAN non renseigné": "IBAN not provided", "Nom de l'entreprise non renseigné": "Company name not provided", "Numéro de TVA non renseigné": "VAT number not provided", "SIRET non renseigné": "SIRET not provided", "Sans titre": "Untitled", "Aucune information complémentaire": "No additional information", "Voir les détails →": "View details →", "Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.": "Enter this information once. It will be automatically included in your future PDF quotes.", "Vue synthétique de l'activité enregistrée dans ALR.": "Overview of the activity recorded in ALR.", "alerte(s) de stock.": "stock alert(s).", "signalement(s) à examiner": "report(s) to review", "élément(s)": "item(s)", "Employés actifs": "Active employees", "Créneaux aujourd'hui": "Today's time slots", "Missions non terminées": "Uncompleted tasks", "Alertes de stock": "Stock alerts", "Signalements à examiner": "Reports to review"} };
+extraTranslations.de = { ...(extraTranslations.de || {}), ...{"un employé": "einen Mitarbeiter", "une équipe": "ein Team", "un site": "einen Standort", "un créneau": "einen Zeitabschnitt", "une mission": "eine Aufgabe", "un signalement": "eine Meldung", "un client": "einen Kunden", "un devis": "ein Angebot", "une facture": "eine Rechnung", "un article": "einen Artikel", "Modifier l'élément": "Eintrag bearbeiten", "Adresse non renseignée": "Keine Adresse angegeben", "Coordonnées non renseignées": "Keine Kontaktdaten angegeben", "IBAN non renseigné": "Keine IBAN angegeben", "Nom de l'entreprise non renseigné": "Kein Unternehmensname angegeben", "Numéro de TVA non renseigné": "Keine Umsatzsteuernummer angegeben", "SIRET non renseigné": "Keine SIRET-Nummer angegeben", "Sans titre": "Ohne Titel", "Aucune information complémentaire": "Keine zusätzlichen Informationen", "Voir les détails →": "Details anzeigen →", "Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.": "Geben Sie diese Informationen einmal ein. Sie werden automatisch in Ihre nächsten PDF-Angebote übernommen.", "Vue synthétique de l'activité enregistrée dans ALR.": "Übersicht der in ALR erfassten Aktivitäten.", "alerte(s) de stock.": "Lagerwarnung(en).", "signalement(s) à examiner": "Meldung(en) zu prüfen", "élément(s)": "Eintrag/Einträge", "Employés actifs": "Aktive Mitarbeiter", "Créneaux aujourd'hui": "Heutige Zeitfenster", "Missions non terminées": "Nicht abgeschlossene Aufgaben", "Alertes de stock": "Bestandswarnungen", "Signalements à examiner": "Zu prüfende Meldungen"} };
+extraTranslations.es = { ...(extraTranslations.es || {}), ...{"un employé": "un empleado", "une équipe": "un equipo", "un site": "una ubicación", "un créneau": "un turno", "une mission": "una tarea", "un signalement": "un aviso", "un client": "un cliente", "un devis": "un presupuesto", "une facture": "una factura", "un article": "un artículo", "Modifier l'élément": "Editar elemento", "Adresse non renseignée": "Dirección no indicada", "Coordonnées non renseignées": "Datos de contacto no indicados", "IBAN non renseigné": "IBAN no indicado", "Nom de l'entreprise non renseigné": "Nombre de la empresa no indicado", "Numéro de TVA non renseigné": "Número de IVA no indicado", "SIRET non renseigné": "SIRET no indicado", "Sans titre": "Sin título", "Aucune information complémentaire": "No hay información adicional", "Voir les détails →": "Ver detalles →", "Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.": "Introduzca esta información una sola vez. Se incluirá automáticamente en sus próximos presupuestos PDF.", "Vue synthétique de l'activité enregistrée dans ALR.": "Resumen de la actividad registrada en ALR.", "alerte(s) de stock.": "alerta(s) de existencias.", "signalement(s) à examiner": "aviso(s) por revisar", "élément(s)": "elemento(s)", "Employés actifs": "Empleados activos", "Créneaux aujourd'hui": "Turnos de hoy", "Missions non terminées": "Tareas sin terminar", "Alertes de stock": "Alertas de existencias", "Signalements à examiner": "Avisos por revisar"} };
+extraTranslations.it = { ...(extraTranslations.it || {}), ...{"un employé": "un dipendente", "une équipe": "una squadra", "un site": "una sede", "un créneau": "una fascia oraria", "une mission": "un'attività", "un signalement": "una segnalazione", "un client": "un cliente", "un devis": "un preventivo", "une facture": "una fattura", "un article": "un articolo", "Modifier l'élément": "Modifica elemento", "Adresse non renseignée": "Indirizzo non indicato", "Coordonnées non renseignées": "Recapiti non indicati", "IBAN non renseigné": "IBAN non indicato", "Nom de l'entreprise non renseigné": "Nome dell'azienda non indicato", "Numéro de TVA non renseigné": "Numero IVA non indicato", "SIRET non renseigné": "SIRET non indicato", "Sans titre": "Senza titolo", "Aucune information complémentaire": "Nessuna informazione aggiuntiva", "Voir les détails →": "Visualizza dettagli →", "Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.": "Inserisci queste informazioni una sola volta. Saranno riportate automaticamente nei prossimi preventivi PDF.", "Vue synthétique de l'activité enregistrée dans ALR.": "Panoramica dell'attività registrata in ALR.", "alerte(s) de stock.": "avviso/i di scorta.", "signalement(s) à examiner": "segnalazione/i da esaminare", "élément(s)": "elemento/i", "Employés actifs": "Dipendenti attivi", "Créneaux aujourd'hui": "Fasce orarie di oggi", "Missions non terminées": "Attività non completate", "Alertes de stock": "Avvisi scorte", "Signalements à examiner": "Segnalazioni da esaminare"} };
+extraTranslations.pt = { ...(extraTranslations.pt || {}), ...{"un employé": "um funcionário", "une équipe": "uma equipa", "un site": "uma localização", "un créneau": "um horário", "une mission": "uma tarefa", "un signalement": "uma comunicação", "un client": "um cliente", "un devis": "um orçamento", "une facture": "uma fatura", "un article": "um artigo", "Modifier l'élément": "Editar elemento", "Adresse non renseignée": "Morada não indicada", "Coordonnées non renseignées": "Contactos não indicados", "IBAN non renseigné": "IBAN não indicado", "Nom de l'entreprise non renseigné": "Nome da empresa não indicado", "Numéro de TVA non renseigné": "Número de IVA não indicado", "SIRET non renseigné": "SIRET não indicado", "Sans titre": "Sem título", "Aucune information complémentaire": "Sem informações adicionais", "Voir les détails →": "Ver detalhes →", "Renseignez ces informations une seule fois. Elles seront reprises automatiquement dans vos prochains devis PDF.": "Introduza estas informações uma única vez. Serão incluídas automaticamente nos próximos orçamentos PDF.", "Vue synthétique de l'activité enregistrée dans ALR.": "Visão geral da atividade registada no ALR.", "alerte(s) de stock.": "alerta(s) de stock.", "signalement(s) à examiner": "comunicação(ões) a analisar", "élément(s)": "elemento(s)", "Employés actifs": "Funcionários ativos", "Créneaux aujourd'hui": "Horários de hoje", "Missions non terminées": "Tarefas não concluídas", "Alertes de stock": "Alertas de stock", "Signalements à examiner": "Comunicações a analisar"} };
+
+const translate = (language, value) => extraTranslations[language]?.[value] || translations[language]?.[value] || value;
 
 function Field({ field, value, onChange, language = 'fr' }) {
   const [key, label, type, required, options] = field;
@@ -265,7 +354,7 @@ function Field({ field, value, onChange, language = 'fr' }) {
               const file = event.target.files?.[0];
               if (!file) return;
               if (file.size > 2 * 1024 * 1024) {
-                window.alert("Choisissez un logo de 2 Mo maximum.");
+                window.alert(translate(language, "Choisissez un logo de 2 Mo maximum."));
                 event.target.value = "";
                 return;
               }
@@ -274,8 +363,8 @@ function Field({ field, value, onChange, language = 'fr' }) {
               reader.readAsDataURL(file);
             }}
           />
-          {value && <img className="logo-preview" src={value} alt="Aperçu du logo" />}
-          {value && <button type="button" className="secondary-button logo-remove" onClick={() => onChange(key, "")}>Retirer le logo</button>}
+          {value && <img className="logo-preview" src={value} alt={translate(language, "Aperçu du logo")} />}
+          {value && <button type="button" className="secondary-button logo-remove" onClick={() => onChange(key, "")}>{translate(language, "Retirer le logo")}</button>}
         </>
       ) : type === "files" ? (
         <>
@@ -305,17 +394,17 @@ function Field({ field, value, onChange, language = 'fr' }) {
                 };
                 reader.readAsDataURL(file);
               }))).then((photos) => onChange(key, photos))
-                .catch(() => window.alert("Impossible de lire une des photos."));
+                .catch(() => window.alert(translate(language, "Impossible de lire une des photos.")));
               event.target.value = "";
             }}
           />
-          <small>Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.</small>
+          <small>{translate(language, "Jusqu'à 4 photos. Elles seront optimisées pour le document PDF.")}</small>
           {Array.isArray(value) && value.length > 0 && (
             <div className="photo-previews">
               {value.map((photo, index) => (
                 <div className="photo-preview" key={index}>
                   <img src={photo} alt={`Photo ${index + 1}`} />
-                  <button type="button" onClick={() => onChange(key, value.filter((_, i) => i !== index))} aria-label={`Retirer la photo ${index + 1}`}>×</button>
+                  <button type="button" onClick={() => onChange(key, value.filter((_, i) => i !== index))} aria-label={`${translate(language, "Retirer la photo")} ${index + 1}`}>×</button>
                 </div>
               ))}
             </div>
@@ -389,7 +478,7 @@ export default function App() {
     event.preventDefault();
     setCompanyProfile({ ...emptyCompanyProfile, ...profileForm });
     setProfileEditing(false);
-    setNotice("Profil de l'entreprise enregistré sur cet appareil.");
+    setNotice(t("Profil de l'entreprise enregistré sur cet appareil."));
   };
 
   const startAdd = () => {
@@ -433,7 +522,7 @@ export default function App() {
     const requiredFields = definition.fields.filter((f) => f[3]);
     const missing = requiredFields.some((f) => !String(form[f[0]] ?? "").trim());
     if (missing) {
-      setNotice("Veuillez remplir tous les champs obligatoires.");
+      setNotice(t("Veuillez remplir tous les champs obligatoires."));
       return;
     }
     const item = { ...form, id: editing === "new" ? makeId() : editing, updatedAt: new Date().toISOString() };
@@ -452,9 +541,9 @@ export default function App() {
   };
 
   const deleteItem = (item) => {
-    if (!window.confirm("Supprimer cet élément ? Cette action est définitive sur cet appareil.")) return;
+    if (!window.confirm(t("Supprimer cet élément ? Cette action est définitive sur cet appareil."))) return;
     setData((old) => ({ ...old, [page]: old[page].filter((x) => x.id !== item.id) }));
-    setNotice("Élément supprimé.");
+    setNotice(t("Élément supprimé."));
   };
 
   const rows = definition ? data[page].filter((item) =>
@@ -662,7 +751,7 @@ export default function App() {
     link.download = "alr-sauvegarde.json";
     link.click();
     URL.revokeObjectURL(url);
-    setNotice("Sauvegarde téléchargée.");
+    setNotice(t("Sauvegarde téléchargée."));
   };
 
   const importData = (event) => {
@@ -682,9 +771,9 @@ export default function App() {
           setCompanyProfile(importedProfile);
           setProfileForm(importedProfile);
         }
-        setNotice("Sauvegarde importée, avec le profil de l'entreprise si présent.");
+        setNotice(t("Sauvegarde importée, avec le profil de l'entreprise si présent."));
       } catch {
-        setNotice("Fichier de sauvegarde invalide.");
+        setNotice(t("Fichier de sauvegarde invalide."));
       }
       event.target.value = "";
     };
@@ -693,14 +782,14 @@ export default function App() {
 
   return (
     <div className="app" lang={language}>
-      {menuOpen && <button className="sidebar-overlay" aria-label="Fermer le menu" onClick={() => setMenuOpen(false)} />}
+      {menuOpen && <button className="sidebar-overlay" aria-label={translate(language, "Fermer le menu")} onClick={() => setMenuOpen(false)} />}
       <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
         <div className="brand">
           <div className="brand-info">
             <div className="logo">ALR</div>
             <div><strong>Project ALR</strong><small>{t("Gestion des entreprises")}</small></div>
           </div>
-          <button className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label="Fermer le menu">×</button>
+          <button className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label={translate(language, "Fermer le menu")}>×</button>
         </div>
         <p className="menu-title">{t("MENU PRINCIPAL")}</p>
         {modules.map(([id, name, icon]) => (
@@ -717,12 +806,12 @@ export default function App() {
 
       <main className="main">
         <header className="topbar">
-          <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Ouvrir le menu" aria-expanded={menuOpen}>☰</button>
+          <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={translate(language, "Ouvrir le menu")} aria-expanded={menuOpen}>☰</button>
           <h2>{t(current[1])}</h2>
-          {page !== "dashboard" && <button className="module-close" onClick={() => navigateTo("dashboard")} aria-label="Retour au tableau de bord" title="Retour au tableau de bord">×</button>}
-          <label className="language-picker" title="Language">
+          {page !== "dashboard" && <button className="module-close" onClick={() => navigateTo("dashboard")} aria-label={t("Retour au tableau de bord")} title={t("Retour au tableau de bord")}>×</button>}
+          <label className="language-picker" title={t("Language")}>
             <span aria-hidden="true">🌐</span>
-            <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label="Language">
+            <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}>
               {Object.entries(languageNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
             </select>
           </label>
@@ -815,7 +904,7 @@ export default function App() {
                       <Field key={field[0]} field={field} value={profileForm[field[0]]} onChange={(key, value) => setProfileForm((old) => ({ ...old, [key]: value }))} language={language} />
                     ))}
                   </div>
-                  <p className="vat-note">Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.</p>
+                  <p className="vat-note">{t("Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.")}</p>
                   <div className="modal-actions">
                     <button type="button" className="secondary-button" onClick={() => setProfileEditing(false)}>{t("Annuler")}</button>
                     <button type="submit" className="primary-button">{t("Enregistrer le profil")}</button>
@@ -827,12 +916,12 @@ export default function App() {
                     {companyProfile.logo ? <img src={companyProfile.logo} alt={t("Logo de votre entreprise")} /> : <div className="alr-mark"><span>ALR</span><small>SERVICES</small></div>}
                   </div>
                   <div className="profile-details">
-                    <h4>{companyProfile.name || "Nom de l'entreprise non renseigné"}</h4>
-                    <p>{companyProfile.siret ? `SIRET : ${companyProfile.siret}` : "SIRET non renseigné"}</p>
-                    <p>{[companyProfile.address, companyProfile.postalCode, companyProfile.city].filter(Boolean).join(", ") || "Adresse non renseignée"}</p>
-                    <p>{[companyProfile.phone, companyProfile.email].filter(Boolean).join(" · ") || "Coordonnées non renseignées"}</p>
-                    <p>{companyProfile.vatNumber ? `TVA : ${companyProfile.vatNumber}` : "Numéro de TVA non renseigné"}</p>
-                    <p>{companyProfile.iban ? `IBAN : ${companyProfile.iban}` : "IBAN non renseigné"}</p>
+                    <h4>{companyProfile.name || t("Nom de l'entreprise non renseigné")}</h4>
+                    <p>{companyProfile.siret ? `SIRET : ${companyProfile.siret}` : t("SIRET non renseigné")}</p>
+                    <p>{[companyProfile.address, companyProfile.postalCode, companyProfile.city].filter(Boolean).join(", ") || t("Adresse non renseignée")}</p>
+                    <p>{[companyProfile.phone, companyProfile.email].filter(Boolean).join(" · ") || t("Coordonnées non renseignées")}</p>
+                    <p>{companyProfile.vatNumber ? `TVA : ${companyProfile.vatNumber}` : t("Numéro de TVA non renseigné")}</p>
+                    <p>{companyProfile.iban ? `IBAN : ${companyProfile.iban}` : t("IBAN non renseigné")}</p>
                     <p>{[companyProfile.legalForm, companyProfile.registrationNumber].filter(Boolean).join(" · ")}</p>
                     <p>{companyProfile.country || "FR"} · {companyProfile.currency || "EUR"}</p>
                   </div>
@@ -847,7 +936,7 @@ export default function App() {
               </div>
               <div className="toolbar">
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Rechercher...")} aria-label={t("Rechercher...")} />
-                <span>{rows.length} élément(s)</span>
+                <span>{rows.length} {t("élément(s)")}</span>
               </div>
               {rows.length ? (
                 <div className="record-list">
@@ -856,8 +945,8 @@ export default function App() {
                       <div className="record-main">
                         <div className="record-icon">{current[2]}</div>
                         <div className="record-text">
-                          <strong>{definition.summary(item) || "Sans titre"}</strong>
-                          <p>{definition.subtitle(item) || "Aucune information complémentaire"}</p>
+                          <strong>{definition.summary(item) || t("Sans titre")}</strong>
+                          <p>{definition.subtitle(item) || t("Aucune information complémentaire")}</p>
                         </div>
                       </div>
                       <div className="record-actions">
@@ -890,7 +979,7 @@ export default function App() {
             <div className="form-grid">
               {definition.fields.map((field) => <Field key={field[0]} field={field} value={form[field[0]]} onChange={(key, value) => setForm((old) => ({ ...old, [key]: value }))} language={language} />)}
             </div>
-            {(page === "quotes" || page === "invoices") && <p className="vat-note">Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.</p>}
+            {(page === "quotes" || page === "invoices") && <p className="vat-note">{t("Le logo et les coordonnées du profil de l'entreprise seront repris dans le PDF. Le numéro est proposé automatiquement et reste modifiable. Vérifiez le taux de TVA applicable avant émission.")}</p>}
             <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setEditing(null)}>{t("Annuler")}</button><button type="submit" className="primary-button">{t("Enregistrer")}</button></div>
           </form>
         </div>

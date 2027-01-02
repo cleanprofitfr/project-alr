@@ -324,7 +324,11 @@ function Field({ field, value, onChange, language = 'fr' }) {
       ) : type === "textarea" ? <textarea {...common} rows="3" /> :
         type === "select" ? <select {...common}>
           <option value="">{translate(language, "Sélectionner...")}</option>
-          {(options || []).map((option) => <option key={option} value={option}>{translate(language, option)}</option>)}
+          {(options || []).map((option) => {
+            const optionValue = typeof option === "string" ? option : option.value;
+            const optionLabel = typeof option === "string" ? option : option.label;
+            return <option key={optionValue} value={optionValue}>{translate(language, optionLabel)}</option>;
+          })}
         </select> :
         <input {...common} type={type} min={type === "number" ? "0" : undefined} step={type === "number" ? "0.01" : undefined} />}
     </label>
@@ -784,8 +788,22 @@ export default function App() {
                       ["email", "E-mail", "email"],
                       ["vatNumber", "TVA intracommunautaire", "text"],
                       ["iban", "IBAN", "text"],
-                      ["country", "Pays (code ISO)", "text"],
-                      ["currency", "Devise (code ISO)", "text"],
+                      ["country", "Pays", "select", false, [
+                        { value: "FR", label: "France" }, { value: "RO", label: "România" },
+                        { value: "GB", label: "United Kingdom" }, { value: "DE", label: "Deutschland" },
+                        { value: "ES", label: "España" }, { value: "IT", label: "Italia" },
+                        { value: "PT", label: "Portugal" }, { value: "BE", label: "Belgique" },
+                        { value: "NL", label: "Nederland" }, { value: "LU", label: "Luxembourg" },
+                        { value: "CH", label: "Schweiz" }, { value: "AT", label: "Österreich" },
+                        { value: "IE", label: "Ireland" }, { value: "PL", label: "Polska" },
+                        { value: "US", label: "United States" }, { value: "CA", label: "Canada" }
+                      ]],
+                      ["currency", "Devise", "select", false, [
+                        { value: "EUR", label: "Euro (EUR €)" }, { value: "RON", label: "Leu roumain (RON)" },
+                        { value: "GBP", label: "Livre sterling (GBP £)" }, { value: "USD", label: "Dollar américain (USD $)" },
+                        { value: "CHF", label: "Franc suisse (CHF)" }, { value: "CAD", label: "Dollar canadien (CAD $)" },
+                        { value: "PLN", label: "Złoty polonais (PLN)" }
+                      ]],
                       ["legalForm", "Forme juridique", "text"],
                       ["registrationNumber", "Numéro d'immatriculation", "text"],
                       ["bankName", "Nom de la banque", "text"],
@@ -794,7 +812,13 @@ export default function App() {
                       ["footerNote", "Mention personnalisée en pied de document", "textarea"],
                       ["documentColor", "Couleur principale des documents (hex.)", "text"],
                     ].map((field) => (
-                      <Field key={field[0]} field={field} value={profileForm[field[0]]} onChange={(key, value) => setProfileForm((old) => ({ ...old, [key]: value }))} language={language} />
+                      <Field key={field[0]} field={field} value={profileForm[field[0]]} onChange={(key, value) => setProfileForm((old) => {
+                        if (key === "country") {
+                          const currencyByCountry = { FR:"EUR", RO:"RON", GB:"GBP", DE:"EUR", ES:"EUR", IT:"EUR", PT:"EUR", BE:"EUR", NL:"EUR", LU:"EUR", AT:"EUR", IE:"EUR", PL:"PLN", CH:"CHF", US:"USD", CA:"CAD" };
+                          return { ...old, country: value, currency: currencyByCountry[value] || old.currency || "EUR" };
+                        }
+                        return { ...old, [key]: value };
+                      })} language={language} />
                     ))}
                   </div>
                   <p className="vat-note">Ces informations sont actuellement enregistrées dans le stockage local de ce navigateur. Elles ne sont pas encore synchronisées entre plusieurs appareils ou utilisateurs.</p>

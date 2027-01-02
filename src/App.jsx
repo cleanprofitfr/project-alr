@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { supabase } from "./supabase.js";
 import "./App.css";
 
 const modules = [
@@ -9,8 +10,6 @@ const modules = [
   ["schedule", "Planning", "▦"],
   ["missions", "Missions", "✓"],
   ["absences", "Absences et retards", "◷"],
-  ["notifications", "Notificări", "🔔"],
-  ["trash", "Coș de gunoi", "▤"],
   ["clients", "Clients", "♧"],
   ["quotes", "Devis", "▤"],
   ["invoices", "Factures", "▧"],
@@ -21,7 +20,7 @@ const modules = [
 
 const emptyData = {
   employees: [], teams: [], locations: [], schedule: [], missions: [],
-  absences: [], notifications: [], clients: [], quotes: [], invoices: [], stock: [], trash: [],
+  absences: [], clients: [], quotes: [], invoices: [], stock: [],
 };
 
 const definitions = {
@@ -85,23 +84,16 @@ const definitions = {
   missions: {
     singular: "une mission",
     fields: [
-      ["title", "Titre de la sarcină", "text", true],
-      ["location", "Locație", "text", true],
-      ["assignedTo", "Angajat sau echipă responsabilă", "text", true],
-      ["date", "Data executării", "date", true],
-      ["startTime", "Ora de început", "time"],
-      ["endTime", "Ora de sfârșit", "time"],
-      ["frequency", "Frecvență", "select", false, ["O singură dată", "Zilnic", "Săptămânal", "Lunar"]],
-      ["priority", "Prioritate", "select", true, ["Normală", "Importantă", "Urgentă"]],
-      ["status", "Status", "select", true, ["De făcut", "În desfășurare", "Finalizată", "Întârziată"]],
-      ["description", "Descriere și instrucțiuni", "textarea"],
-      ["equipment", "Produse și echipamente necesare", "textarea"],
-      ["checklist", "Checklist – câte o activitate pe fiecare rând", "textarea"],
-      ["photos", "Fotografii pentru sarcină", "files"],
-      ["notes", "Observații", "textarea"],
+      ["title", "Titre de la mission", "text", true],
+      ["location", "Site", "text", true],
+      ["assignedTo", "Attribuée à", "text"],
+      ["date", "Date", "date"],
+      ["priority", "Priorité", "select", true, ["Normale", "Haute", "Urgente"]],
+      ["status", "Statut", "select", true, ["À faire", "En cours", "Terminée"]],
+      ["description", "Description / consignes", "textarea"],
     ],
     summary: (x) => x.title,
-    subtitle: (x) => [x.location, x.assignedTo, x.date, x.startTime && x.endTime ? `${x.startTime}–${x.endTime}` : x.startTime || x.endTime, x.status].filter(Boolean).join(" · "),
+    subtitle: (x) => [x.location, x.assignedTo, x.date, x.status].filter(Boolean).join(" · "),
   },
   absences: {
     singular: "un signalement",
@@ -115,24 +107,6 @@ const definitions = {
     ],
     summary: (x) => `${x.type || "Signalement"} · ${x.employee || ""}`,
     subtitle: (x) => [x.date, x.status, x.reason].filter(Boolean).join(" · "),
-  },
-  notifications: {
-    singular: "o notificare",
-    fields: [
-      ["recipient", "Angajat", "text", true],
-      ["title", "Titlu", "text", true],
-      ["message", "Mesaj", "textarea", true],
-      ["date", "Data", "date"],
-      ["status", "Stare", "select", true, ["Necitită", "Citită"]],
-    ],
-    summary: (x) => `${x.title || "Notificare"} · ${x.recipient || ""}`,
-    subtitle: (x) => [x.date, x.message, x.status].filter(Boolean).join(" · "),
-  },
-  trash: {
-    singular: "un element șters",
-    fields: [],
-    summary: (x) => x.item?.title || x.item?.name || x.item?.employee || x.item?.number || x.item?.company || x.item?.recipient || "Element șters",
-    subtitle: (x) => `${x.sourceLabel || x.sourcePage} · Șters la ${new Date(x.deletedAt).toLocaleString()}`,
   },
   clients: {
     singular: "un client",
@@ -458,22 +432,108 @@ function Field({ field, value, onChange, language = 'fr' }) {
   );
 }
 
-export default function App() {
+function ALRWorkspace({ session, onSignOut }) {
   const [page, setPage] = useState("dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
   const [data, setData] = useState(readSaved);
-  const unreadCount = (data.notifications || []).filter((item) => item.status === "Necitită").length;
   const [companyProfile, setCompanyProfile] = useState(readCompanyProfile);
   const [profileForm, setProfileForm] = useState(readCompanyProfile);
   const [profileEditing, setProfileEditing] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
   const [search, setSearch] = useState("");
-  const [selectedIds, setSelectedIds] = useState([]);
   const [notice, setNotice] = useState("");
   const [replacementChoices, setReplacementChoices] = useState({});
   const [replacementEditing, setReplacementEditing] = useState({});
   const [language, setLanguage] = useState(() => localStorage.getItem("alr-language-v1") || "fr");
+  const [cloudReady, setCloudReady] = useState(false);
+  const [cloudStatus, setCloudStatus] = useState("loading");
+
+  // Load this signed-in company's private workspace from Supabase.
+  // If it is the first login, migrate the existing local prototype data to the cloud.
+  useEffect(() => {
+    let active = true;
+    setCloudReady(false);
+    setCloudStatus("loading");
+
+    const loadWorkspace = async () => {
+      const { data: row, error } = await supabase
+        .from("alr_company_workspaces")
+        .select("data, company_profile")
+        .eq("owner_id", session.user.id)
+        .maybeSingle();
+
+      if (!active) return;
+      if (error) {
+        console.error("ALR cloud load error:", error);
+        setCloudStatus("error");
+        setNotice("Conexiunea la baza de date a eșuat. Verifică tabelul și politicile SQL Supabase.");
+        return;
+      }
+
+      if (row) {
+        setData({ ...emptyData, ...(row.data || {}) });
+        const profile = { ...emptyCompanyProfile, ...(row.company_profile || {}) };
+        setCompanyProfile(profile);
+        setProfileForm(profile);
+      } else {
+        const { error: insertError } = await supabase
+          .from("alr_company_workspaces")
+          .upsert({
+            owner_id: session.user.id,
+            data: readSaved(),
+            company_profile: readCompanyProfile(),
+            updated_at: new Date().toISOString(),
+          }, { onConflict: "owner_id" });
+
+        if (!active) return;
+        if (insertError) {
+          console.error("ALR first cloud save error:", insertError);
+          setCloudStatus("error");
+          setNotice("Nu am putut crea spațiul firmei în Supabase. Verifică scriptul SQL.");
+          return;
+        }
+      }
+
+      if (active) {
+        setCloudReady(true);
+        setCloudStatus("saved");
+      }
+    };
+
+    loadWorkspace();
+    return () => { active = false; };
+  }, [session.user.id]);
+
+  // Save workspace changes to the authenticated user's private company row.
+  useEffect(() => {
+    if (!cloudReady) return undefined;
+    localStorage.setItem("alr-data-v1", JSON.stringify(data));
+    localStorage.setItem("alr-company-profile-v1", JSON.stringify(companyProfile));
+
+    const timer = window.setTimeout(async () => {
+      setCloudStatus("saving");
+      const { error } = await supabase
+        .from("alr_company_workspaces")
+        .upsert({
+          owner_id: session.user.id,
+          data,
+          company_profile: companyProfile,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "owner_id" });
+
+      if (error) {
+        console.error("ALR cloud save error:", error);
+        setCloudStatus("error");
+        setNotice("Salvarea online a eșuat. Verifică conexiunea Supabase.");
+      } else {
+        setCloudStatus("saved");
+      }
+    }, 650);
+
+    return () => window.clearTimeout(timer);
+  }, [data, companyProfile, cloudReady, session.user.id]);
+
   const t = (value) => translate(language, value);
 
   const current = modules.find((item) => item[0] === page) || modules[0];
@@ -491,14 +551,6 @@ export default function App() {
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
   }, [language]);
-
-  useEffect(() => {
-    localStorage.setItem("alr-data-v1", JSON.stringify(data));
-  }, [data]);
-
-  useEffect(() => {
-    localStorage.setItem("alr-company-profile-v1", JSON.stringify(companyProfile));
-  }, [companyProfile]);
 
   useEffect(() => {
     if (!notice) return;
@@ -573,79 +625,9 @@ export default function App() {
       [page]: editing === "new"
         ? [...old[page], item]
         : old[page].map((x) => x.id === editing ? item : x),
-      ...(page === "missions" && editing === "new" && item.assignedTo ? {
-        notifications: [
-          ...(old.notifications || []),
-          {
-            id: makeId(), taskId: item.id, recipient: item.assignedTo,
-            title: "Solicitare de sarcină", responseStatus: "În așteptare",
-            message: `Ai primit sarcina „${item.title}” la ${item.location}, pentru data ${item.date || "nespecificată"}. Verifică detaliile și acceptă sau refuză.`,
-            date: item.date || today(), status: "Necitită", createdAt: new Date().toISOString(),
-          },
-        ],
-      } : {}),
     }));
     setEditing(null);
     setNotice(editing === "new" ? "Élément ajouté." : "Modifications enregistrées.");
-  };
-
-  const respondToTask = (notification, accepted) => {
-    const refusalReason = accepted ? "" : (window.prompt("De ce refuzi sarcina? Scrie motivul:", "Nu sunt disponibil") || "").trim();
-    if (!accepted && !refusalReason) return;
-    const task = data.missions.find((entry) => entry.id === notification.taskId);
-    if (!task) {
-      setNotice("Sarcina asociată solicitării nu mai există.");
-      return;
-    }
-    setData((old) => ({
-      ...old,
-      missions: accepted
-        ? old.missions.map((entry) => entry.id === task.id ? { ...entry, assignmentStatus: "Acceptată", status: entry.status || "À faire" } : entry)
-        : old.missions,
-      notifications: [
-        ...(old.notifications || []).map((entry) => entry.id === notification.id
-          ? { ...entry, responseStatus: accepted ? "Acceptată" : "Refuzată", refusalReason, status: "Citită", respondedAt: new Date().toISOString() }
-          : entry),
-        {
-          id: makeId(), taskId: task.id, recipient: "Administrator",
-          title: accepted ? "Sarcină acceptată" : "Sarcină refuzată",
-          message: accepted
-            ? `${notification.recipient} a acceptat sarcina „${task.title}”.`
-            : `${notification.recipient} a refuzat sarcina „${task.title}”. Motiv: ${refusalReason}. Alege alt angajat.`,
-          refusalReason, date: task.date || today(), status: "Necitită", createdAt: new Date().toISOString(),
-        },
-      ],
-    }));
-    setNotice(accepted ? "Ai acceptat sarcina." : "Refuzul a fost trimis administratorului.");
-  };
-
-  const reassignTask = (notification) => {
-    const employee = (window.prompt("Numele noului angajat pentru această sarcină:") || "").trim();
-    if (!employee) return;
-    const task = data.missions.find((entry) => entry.id === notification.taskId);
-    if (!task) return;
-    setData((old) => ({
-      ...old,
-      missions: old.missions.map((entry) => entry.id === task.id
-        ? { ...entry, assignedTo: employee, assignmentStatus: "În așteptarea răspunsului" }
-        : entry),
-      notifications: [
-        ...(old.notifications || []),
-        {
-          id: makeId(), taskId: task.id, recipient: employee,
-          title: "Solicitare de sarcină", responseStatus: "În așteptare",
-          message: `Administratorul te-a desemnat pentru sarcina „${task.title}” la ${task.location}. Acceptă sau refuză solicitarea.`,
-          date: task.date || today(), status: "Necitită", createdAt: new Date().toISOString(),
-        },
-        {
-          id: makeId(), taskId: task.id, recipient: "Administrator",
-          title: "Sarcină redistribuită",
-          message: `Sarcina „${task.title}” a fost propusă lui ${employee}. Se așteaptă răspunsul.`,
-          date: task.date || today(), status: "Necitită", createdAt: new Date().toISOString(),
-        },
-      ],
-    }));
-    setNotice(`Solicitarea a fost trimisă către ${employee}.`);
   };
 
   const updateAbsenceStatus = (item, status) => {
@@ -668,163 +650,58 @@ export default function App() {
       setNotice("Acest angajat este deja înlocuitorul.");
       return;
     }
+    const oldReplacement = item.replacementEmployee || null;
     const conflicts = data.schedule.filter((slot) =>
       slot.date === item.date &&
       String(slot.employee || "").trim().toLowerCase() === replacement.trim().toLowerCase() &&
       !(slot.replacementFor === item.employee && slot.date === item.date)
     );
-    if (conflicts.length && !window.confirm(`${replacement} are deja ${conflicts.length} tură/ture în program în această zi. Verifică orele înainte să continui. Trimiți totuși solicitarea?`)) return;
+    if (conflicts.length && !window.confirm(`${replacement} are deja ${conflicts.length} tură/ture în program în această zi. Verifică orele înainte să continui. Schimbi totuși înlocuitorul?`)) return;
 
+    const historyEntry = {
+      from: oldReplacement,
+      to: replacement,
+      changedAt: new Date().toISOString(),
+    };
     const matchingSlots = data.schedule.filter((slot) =>
       slot.date === item.date && (
         String(slot.employee || "").trim().toLowerCase() === String(item.employee || "").trim().toLowerCase() ||
-        (slot.replacementFor === item.employee && (!item.replacementEmployee || String(slot.employee || "").trim().toLowerCase() === item.replacementEmployee.trim().toLowerCase()))
+        (slot.replacementFor === item.employee && (!oldReplacement || String(slot.employee || "").trim().toLowerCase() === oldReplacement.trim().toLowerCase()))
       )
     );
-    const requestId = makeId();
     setData((old) => ({
       ...old,
       absences: old.absences.map((entry) => entry.id === item.id
-        ? { ...entry, proposedReplacement: replacement, replacementStatus: "În așteptarea răspunsului", replacementRequestId: requestId }
+        ? {
+            ...entry,
+            replacementEmployee: replacement,
+            replacementStatus: "Confirmat",
+            replacementAt: new Date().toISOString(),
+            replacementHistory: [...(entry.replacementHistory || []), historyEntry],
+          }
         : entry),
-      notifications: [
-        ...(old.notifications || []),
-        {
-          id: requestId, absenceId: item.id, recipient: replacement,
-          title: "Solicitare de înlocuire", responseStatus: "În așteptare",
-          message: `Administratorul te propune ca înlocuitor pentru ${item.employee} la ${matchingSlots[0]?.location || "locația stabilită"}. Program propus: ${matchingSlots[0]?.start || "—"}${matchingSlots[0]?.end ? `–${matchingSlots[0].end}` : ""}. Acceptă sau refuză solicitarea.`,
-          date: item.date, status: "Necitită", createdAt: new Date().toISOString(),
-        },
-      ],
+      schedule: old.schedule.map((slot) =>
+        slot.date === item.date && (
+          String(slot.employee || "").trim().toLowerCase() === String(item.employee || "").trim().toLowerCase() ||
+          (slot.replacementFor === item.employee && (!oldReplacement || String(slot.employee || "").trim().toLowerCase() === oldReplacement.trim().toLowerCase()))
+        ) ? { ...slot, employee: replacement, replacementFor: item.employee } : slot
+      ),
     }));
     setReplacementEditing((old) => ({ ...old, [item.id]: false }));
-    setNotice(`Solicitarea a fost trimisă către ${replacement}. Programul se actualizează după acceptare.`);
+    setNotice(matchingSlots.length
+      ? `Înlocuitor actualizat: ${replacement}. Programul a fost actualizat.`
+      : `Înlocuitor actualizat: ${replacement}. Verifică și programul turei.`);
   };
-
-  const respondToReplacement = (notification, accepted) => {
-    const refusalReason = accepted ? "" : (window.prompt("De ce refuzi această înlocuire? Alege/descrie motivul:", "Nu sunt disponibil") || "Motiv neprecizat").trim();
-    if (!accepted && !refusalReason) return;
-    const absence = data.absences.find((entry) => entry.id === notification.absenceId);
-    if (!absence) {
-      setNotice("Absența asociată solicitării nu mai există.");
-      return;
-    }
-    const previousReplacement = absence.replacementEmployee || null;
-    const matchingSlots = data.schedule.filter((slot) =>
-      slot.date === absence.date && (
-        String(slot.employee || "").trim().toLowerCase() === String(absence.employee || "").trim().toLowerCase() ||
-        (slot.replacementFor === absence.employee && (!previousReplacement || String(slot.employee || "").trim().toLowerCase() === previousReplacement.trim().toLowerCase()))
-      )
-    );
-    setData((old) => ({
-      ...old,
-      absences: old.absences.map((entry) => entry.id === absence.id
-        ? accepted
-          ? { ...entry, replacementEmployee: notification.recipient, proposedReplacement: "", replacementStatus: "Confirmat", replacementAt: new Date().toISOString(), replacementHistory: [...(entry.replacementHistory || []), { from: previousReplacement, to: notification.recipient, changedAt: new Date().toISOString() }] }
-          : { ...entry, proposedReplacement: "", replacementStatus: "Refuzat", replacementRequestId: "" }
-        : entry),
-      schedule: accepted ? old.schedule.map((slot) =>
-        slot.date === absence.date && (
-          String(slot.employee || "").trim().toLowerCase() === String(absence.employee || "").trim().toLowerCase() ||
-          (slot.replacementFor === absence.employee && (!previousReplacement || String(slot.employee || "").trim().toLowerCase() === previousReplacement.trim().toLowerCase()))
-        ) ? { ...slot, employee: notification.recipient, replacementFor: absence.employee } : slot
-      ) : old.schedule,
-      notifications: [
-        ...old.notifications.map((entry) => entry.id === notification.id
-          ? { ...entry, responseStatus: accepted ? "Acceptată" : "Refuzată", refusalReason: accepted ? "" : refusalReason, status: "Citită", respondedAt: new Date().toISOString() }
-          : entry),
-        {
-          id: makeId(), recipient: "Administrator", title: accepted ? "Înlocuire acceptată" : "Înlocuire refuzată",
-          message: accepted
-            ? `${notification.recipient} a acceptat înlocuirea pentru absența lui ${absence.employee}. Programul a fost actualizat.`
-            : `${notification.recipient} a refuzat înlocuirea pentru absența lui ${absence.employee}. Motiv: ${refusalReason}. Alege alt angajat.`,
-          absenceId: absence.id, refusalReason: accepted ? "" : refusalReason,
-          date: absence.date, status: "Necitită", createdAt: new Date().toISOString(),
-        },
-        ...(accepted && previousReplacement ? [{
-          id: makeId(), recipient: previousReplacement, title: "Modificare repartizare",
-          message: `Nu mai ești repartizat(ă) ca înlocuitor pentru absența lui ${absence.employee} din ${absence.date}.`,
-          date: absence.date, status: "Necitită", createdAt: new Date().toISOString(),
-        }] : []),
-      ],
-    }));
-    setNotice(accepted ? `Tura a fost acceptată de ${notification.recipient}, iar programul a fost actualizat.` : `${notification.recipient} a refuzat. Alege alt înlocuitor.`);
-  };
-
-  const moveToTrash = (sourcePage, item) => ({
-    id: makeId(), sourcePage, sourceLabel: modules.find((entry) => entry[0] === sourcePage)?.[1] || sourcePage,
-    item, deletedAt: new Date().toISOString(),
-  });
 
   const deleteItem = (item) => {
-    if (!window.confirm("Muți acest element în Coșul de gunoi? Îl vei putea restaura sau șterge definitiv de acolo.")) return;
-    setData((old) => ({
-      ...old,
-      [page]: old[page].filter((x) => x.id !== item.id),
-      trash: [...(old.trash || []), moveToTrash(page, item)],
-    }));
-    setNotice("Element mutat în Coșul de gunoi.");
-  };
-
-  const restoreTrashItem = (entry) => {
-    setData((old) => ({
-      ...old,
-      [entry.sourcePage]: [...(old[entry.sourcePage] || []), entry.item],
-      trash: old.trash.filter((x) => x.id !== entry.id),
-    }));
-    setSelectedIds((old) => old.filter((id) => id !== entry.id));
-    setNotice("Element restaurat.");
-  };
-
-  const permanentlyDeleteTrashItem = (entry) => {
-    if (entry.sourcePage === "invoices") {
-      setNotice("Această factură este protejată. Configurează mai întâi regulile legale de păstrare pentru țara firmei.");
-      return;
-    }
-    if (!window.confirm("Ștergi definitiv acest element? Acțiunea nu poate fi anulată.")) return;
-    setData((old) => ({ ...old, trash: old.trash.filter((x) => x.id !== entry.id) }));
-    setNotice("Element șters definitiv.");
-  };
-
-  const emptyTrash = () => {
-    const removable = (data.trash || []).filter((entry) => entry.sourcePage !== "invoices");
-    const protectedCount = (data.trash || []).length - removable.length;
-    if (!removable.length) {
-      setNotice("Coșul nu conține elemente care pot fi șterse definitiv.");
-      return;
-    }
-    if (!window.confirm(`Ștergi definitiv ${removable.length} element(e) din Coșul de gunoi? ${protectedCount ? `${protectedCount} factură(e) protejată(e) vor fi păstrate.` : ""}`)) return;
-    const removableIds = new Set(removable.map((entry) => entry.id));
-    setData((old) => ({ ...old, trash: old.trash.filter((entry) => !removableIds.has(entry.id)) }));
-    setNotice(`${removable.length} element(e) șters(e) definitiv. ${protectedCount ? `${protectedCount} factură(e) au rămas protejate.` : ""}`);
+    if (!window.confirm(t("Supprimer cet élément ? Cette action est définitive sur cet appareil."))) return;
+    setData((old) => ({ ...old, [page]: old[page].filter((x) => x.id !== item.id) }));
+    setNotice(t("Élément supprimé."));
   };
 
   const rows = definition ? data[page].filter((item) =>
     JSON.stringify(item).toLowerCase().includes(search.toLowerCase())
   ) : [];
-  const visibleSelected = rows.length > 0 && rows.every((item) => selectedIds.includes(item.id));
-  const toggleSelectAll = (checked) => setSelectedIds(checked ? rows.map((item) => item.id) : []);
-  const toggleSelected = (id, checked) => setSelectedIds((old) => checked ? [...new Set([...old, id])] : old.filter((x) => x !== id));
-  const bulkAction = () => {
-    const selected = rows.filter((item) => selectedIds.includes(item.id));
-    if (!selected.length) return;
-    if (page === "trash") {
-      const removable = selected.filter((entry) => entry.sourcePage !== "invoices");
-      const protectedCount = selected.length - removable.length;
-      if (!removable.length) { setNotice("Elementele selectate sunt protejate pentru păstrare."); return; }
-      if (!window.confirm(`Ștergi definitiv ${removable.length} element(e) selectat(e)? ${protectedCount ? `${protectedCount} factură(e) protejată(e) vor rămâne.` : ""}`)) return;
-      const ids = new Set(removable.map((entry) => entry.id));
-      setData((old) => ({ ...old, trash: old.trash.filter((entry) => !ids.has(entry.id)) }));
-      setSelectedIds([]);
-      setNotice(`${removable.length} element(e) șters(e) definitiv. ${protectedCount ? `${protectedCount} element(e) protejat(e) au rămas.` : ""}`);
-      return;
-    }
-    if (!window.confirm(`Muți ${selected.length} element(e) selectat(e) în Coșul de gunoi?`)) return;
-    const ids = new Set(selected.map((item) => item.id));
-    setData((old) => ({ ...old, [page]: old[page].filter((item) => !ids.has(item.id)), trash: [...(old.trash || []), ...selected.map((item) => moveToTrash(page, item))] }));
-    setSelectedIds([]);
-    setNotice(`${selected.length} element(e) mutat(e) în Coșul de gunoi.`);
-  };
 
   const counts = useMemo(() => ({
     employees: data.employees.filter((x) => x.status !== "Inactif").length,
@@ -1058,6 +935,17 @@ export default function App() {
 
   return (
     <div className="app" lang={language}>
+      {!cloudReady && (
+        <div className="alr-cloud-loading-overlay">
+          <div className="alr-auth-card">
+            <div className="alr-auth-logo">ALR</div>
+            <h1>Se pregătește spațiul firmei</h1>
+            <p>Conectăm datele ALR la baza de date securizată.</p>
+            {cloudStatus === "loading" && <div className="alr-auth-spinner" />}
+            {cloudStatus === "error" && <p className="alr-auth-error">Nu s-a putut încărca spațiul firmei. Verifică tabelul și politicile SQL Supabase.</p>}
+          </div>
+        </div>
+      )}
       {menuOpen && <button className="sidebar-overlay" aria-label={translate(language, "Fermer le menu")} onClick={() => setMenuOpen(false)} />}
       <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
         <div className="brand">
@@ -1070,13 +958,7 @@ export default function App() {
         <p className="menu-title">{t("MENU PRINCIPAL")}</p>
         {modules.map(([id, name, icon]) => (
           <button key={id} className={page === id ? "nav active" : "nav"} onClick={() => navigateTo(id)}>
-            <span className="nav-icon">{icon}</span>
-            <span className="nav-label">{t(name)}</span>
-            {id === "notifications" && unreadCount > 0 && (
-              <span className="notification-badge" aria-label={`${unreadCount} notificări necitite`}>
-                {unreadCount > 9 ? "9+" : unreadCount}
-              </span>
-            )}
+            <span>{icon}</span>{t(name)}
           </button>
         ))}
         <div className="sidebar-bottom">
@@ -1090,19 +972,20 @@ export default function App() {
         <header className="topbar">
           <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={translate(language, "Ouvrir le menu")} aria-expanded={menuOpen}>☰</button>
           <h2>{t(current[1])}</h2>
+          {page !== "dashboard" && <button className="module-close module-back" onClick={() => navigateTo("dashboard")} aria-label={t("Retour au tableau de bord")} title={t("Retour au tableau de bord")}>←</button>}
           <label className="language-picker" title={t("Language")}>
             <span aria-hidden="true">🌐</span>
             <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}>
               {Object.entries(languageNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
             </select>
           </label>
+          <div className={`alr-cloud-indicator ${cloudStatus}`} title="Starea salvării online">
+            <span />
+            {cloudStatus === "saving" ? "Se salvează" : cloudStatus === "error" ? "Eroare sincronizare" : "Online"}
+          </div>
+          <button type="button" className="alr-signout-button" onClick={onSignOut}>Ieșire</button>
           <div className="avatar">A</div>
         </header>
-        {page !== "dashboard" && (
-          <button className="floating-back" onClick={() => navigateTo("dashboard")} aria-label={t("Retour au tableau de bord")} title={t("Retour au tableau de bord")}>
-            ←
-          </button>
-        )}
 
         <section className="content">
           <div className="welcome">
@@ -1219,22 +1102,16 @@ export default function App() {
             <>
               <div className="section-heading">
                 <div><h3>{t(current[1])}</h3><p>{t("Gérez les informations et suivez leur évolution.")}</p></div>
-                {page !== "notifications" && <button className="primary-button" onClick={startAdd}>＋ {t("Ajouter")}</button>}
+                <button className="primary-button" onClick={startAdd}>＋ {t("Ajouter")}</button>
               </div>
               <div className="toolbar">
-                {page === "notifications" && <p className="absence-help">Notificări demonstrative salvate local pe acest dispozitiv. Pentru livrare reală către telefonul angajatului va fi necesar backend și conturi de utilizator.</p>}
-                {page === "trash" && <p className="absence-help">Elementele șterse ajung aici. Le poți restaura sau șterge definitiv. Facturile sunt protejate până la configurarea regulilor legale de păstrare.</p>}
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Rechercher...")} aria-label={t("Rechercher...")} />
                 <span>{rows.length} {t("élément(s)")}</span>
-                {rows.length > 0 && <label className="bulk-select-label"><input type="checkbox" checked={visibleSelected} onChange={(event) => toggleSelectAll(event.target.checked)} /> Selectează tot</label>}
-                {selectedIds.filter((id) => rows.some((row) => row.id === id)).length > 0 && <button className="danger-button" onClick={bulkAction}>{page === "trash" ? "Șterge definitiv selecția" : "Mută selecția în coș"} ({selectedIds.filter((id) => rows.some((row) => row.id === id)).length})</button>}
-                {page === "trash" && <button className="danger-button" onClick={emptyTrash}>Golește coșul (șterge definitiv)</button>}
               </div>
               {rows.length ? (
                 <div className="record-list">
                   {rows.map((item) => (
                     <article className="record-card" key={item.id}>
-                      <label className="record-select"><input type="checkbox" checked={selectedIds.includes(item.id)} onChange={(event) => toggleSelected(item.id, event.target.checked)} aria-label={`Selectează ${definition.summary(item) || "element"}`} /></label>
                       <div className="record-main">
                         <div className="record-icon">{current[2]}</div>
                         <div className="record-text">
@@ -1247,7 +1124,6 @@ export default function App() {
                           <div className="absence-status-row">
                             <span className={`absence-pill ${item.status === "Accepté" ? "approved" : item.status === "Refusé" ? "rejected" : "pending"}`}>{item.status || "À examiner"}</span>
                             {item.replacementEmployee && <span className="replacement-confirmed">Înlocuitor: {item.replacementEmployee}</span>}
-                            {item.proposedReplacement && <span className="replacement-confirmed">Solicitare trimisă către {item.proposedReplacement} · {item.replacementStatus || "În așteptare"}</span>}
                           </div>
                           {item.status === "À examiner" && (
                             <div className="absence-actions">
@@ -1255,8 +1131,7 @@ export default function App() {
                               <button className="danger-button" onClick={() => updateAbsenceStatus(item, "Refusé")}>Respinge</button>
                             </div>
                           )}
-                          {item.status === "Accepté" && item.proposedReplacement && <div className="replacement-change-row"><small>Solicitare trimisă către {item.proposedReplacement}. Programul se actualizează după acceptare.</small></div>}
-                          {item.status === "Accepté" && item.replacementEmployee && !item.proposedReplacement && !replacementEditing[item.id] && (
+                          {item.status === "Accepté" && item.replacementEmployee && !replacementEditing[item.id] && (
                             <div className="replacement-change-row">
                               <small>Înlocuitor repartizat. Poți schimba persoana dacă se modifică situația.</small>
                               <button className="secondary-button" onClick={() => {
@@ -1265,7 +1140,7 @@ export default function App() {
                               }}>Schimbă înlocuitorul</button>
                             </div>
                           )}
-                          {item.status === "Accepté" && ((!item.replacementEmployee && !item.proposedReplacement) || replacementEditing[item.id]) && (
+                          {item.status === "Accepté" && (!item.replacementEmployee || replacementEditing[item.id]) && (
                             <div className="replacement-panel">
                               <label htmlFor={`replacement-${item.id}`}>{item.replacementEmployee ? "Alege noul înlocuitor" : "Alege înlocuitorul"}</label>
                               <select id={`replacement-${item.id}`} value={replacementChoices[item.id] || ""} onChange={(event) => setReplacementChoices((old) => ({ ...old, [item.id]: event.target.value }))}>
@@ -1285,33 +1160,15 @@ export default function App() {
                         </div>
                       )}
                       <div className="record-actions">
-                        {page === "trash" && <>
-                          <span className="replacement-confirmed">{item.sourcePage === "invoices" ? "Document protejat pentru păstrare" : "În coșul de gunoi"}</span>
-                          <button className="secondary-button" onClick={() => restoreTrashItem(item)}>Restaurează</button>
-                          <button className="danger-button" disabled={item.sourcePage === "invoices"} onClick={() => permanentlyDeleteTrashItem(item)}>{item.sourcePage === "invoices" ? "Protejat" : "Șterge definitiv"}</button>
-                        </>}
-                        {page === "notifications" && item.title === "Solicitare de sarcină" && item.responseStatus === "În așteptare" && <div className="absence-actions">
-                          <button className="primary-button" onClick={() => respondToTask(item, true)}>Acceptă sarcina</button>
-                          <button className="danger-button" onClick={() => respondToTask(item, false)}>Refuză sarcina</button>
-                        </div>}
-                        {page === "notifications" && item.responseStatus && item.title === "Solicitare de sarcină" && item.responseStatus !== "În așteptare" && <span className="replacement-confirmed">Răspuns: {item.responseStatus}{item.refusalReason ? ` · Motiv: ${item.refusalReason}` : ""}</span>}
-                        {page === "notifications" && item.recipient === "Administrator" && item.title === "Sarcină refuzată" && item.taskId && <button className="primary-button" onClick={() => reassignTask(item)}>Alege alt angajat</button>}
-                        {page === "notifications" && item.title === "Solicitare de înlocuire" && item.responseStatus === "În așteptare" && <div className="absence-actions">
-                          <button className="primary-button" onClick={() => respondToReplacement(item, true)}>Acceptă tura</button>
-                          <button className="danger-button" onClick={() => respondToReplacement(item, false)}>Refuză tura</button>
-                        </div>}
-                        {page === "notifications" && item.responseStatus && item.responseStatus !== "În așteptare" && <span className="replacement-confirmed">Răspuns: {item.responseStatus}{item.refusalReason ? ` · Motiv: ${item.refusalReason}` : ""}</span>}
-                        {page === "notifications" && item.recipient === "Administrator" && item.title === "Înlocuire refuzată" && item.absenceId && <button className="primary-button" onClick={() => { setPage("absences"); setNotice("Alege alt angajat din cererea de absență respinsă."); }}>Alege alt angajat</button>}
-                        {page === "notifications" && item.status === "Necitită" && <button className="secondary-button" onClick={() => setData((old) => ({ ...old, notifications: old.notifications.map((n) => n.id === item.id ? { ...n, status: "Citită" } : n) }))}>Marchează citită</button>}
-                        {page === "notifications" && <button className="danger-button" onClick={() => { if (window.confirm("Muți notificarea în Coșul de gunoi?")) setData((old) => ({ ...old, notifications: old.notifications.filter((n) => n.id !== item.id), trash: [...(old.trash || []), moveToTrash("notifications", item)] })); }}>Mută în coș</button>}
-                        {page !== "notifications" && page === "quotes" && <button className="primary-button" onClick={() => downloadQuotePdf(item)}>PDF</button>}
-                        {page !== "notifications" && page === "invoices" && <button className="primary-button" onClick={() => downloadInvoicePdf(item)}>PDF</button>}
-                        {page !== "notifications" && page !== "trash" && <><button className="secondary-button" onClick={() => startEdit(item)}>{t("Modifier")}</button><button className="danger-button" onClick={() => deleteItem(item)}>{t("Supprimer")}</button></>}
+                        {page === "quotes" && <button className="primary-button" onClick={() => downloadQuotePdf(item)}>PDF</button>}
+                        {page === "invoices" && <button className="primary-button" onClick={() => downloadInvoicePdf(item)}>PDF</button>}
+                        <button className="secondary-button" onClick={() => startEdit(item)}>{t("Modifier")}</button>
+                        <button className="danger-button" onClick={() => deleteItem(item)}>{t("Supprimer")}</button>
                       </div>
                     </article>
                   ))}
                 </div>
-              ) : <div className="empty-state"><div>▤</div><h3>{t("Aucun élément pour le moment")}</h3><p>{t("Ajoutez votre premier élément pour commencer à utiliser ce module.")}</p>{page !== "notifications" && page !== "trash" && <button className="primary-button" onClick={startAdd}>＋ {t("Ajouter")} {t(definition.singular)}</button>}</div>}
+              ) : <div className="empty-state"><div>▤</div><h3>{t("Aucun élément pour le moment")}</h3><p>{t("Ajoutez votre premier élément pour commencer à utiliser ce module.")}</p><button className="primary-button" onClick={startAdd}>＋ {t("Ajouter")} {t(definition.singular)}</button></div>}
             </>
           ) : (
             <div className="card page-card"><h3>{t("Rapports")}</h3>
@@ -1324,14 +1181,6 @@ export default function App() {
           )}
         </section>
       </main>
-
-      <nav className="mobile-dock" aria-label="Navigare rapidă ALR">
-        <button className={page === "dashboard" ? "dock-item active" : "dock-item"} onClick={() => navigateTo("dashboard")}><span>⌂</span><small>Acasă</small></button>
-        <button className={page === "employees" ? "dock-item active" : "dock-item"} onClick={() => navigateTo("employees")}><span>♙</span><small>Personal</small></button>
-        <button className={page === "schedule" ? "dock-item active" : "dock-item"} onClick={() => navigateTo("schedule")}><span>▦</span><small>Program</small></button>
-        <button className={page === "notifications" ? "dock-item active" : "dock-item"} onClick={() => navigateTo("notifications")}><span className="dock-bell">🔔{unreadCount > 0 && <i>{unreadCount > 9 ? "9+" : unreadCount}</i>}</span><small>Notificări</small></button>
-        <button className="dock-item" onClick={() => setMenuOpen(true)}><span>☷</span><small>Mai mult</small></button>
-      </nav>
 
       {editing && definition && (
         <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setEditing(null); }}>
@@ -1348,4 +1197,135 @@ export default function App() {
       {notice && <div className="toast" role="status">{notice}</div>}
     </div>
   );
+}
+
+
+function ALRAuthGate() {
+  const [mode, setMode] = useState("signin");
+  const [companyName, setCompanyName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("info");
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setMessage("");
+    setBusy(true);
+
+    try {
+      if (mode === "signup") {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { data: { company_name: companyName.trim() } },
+        });
+        if (error) throw error;
+        if (!data.session) {
+          setMessageType("info");
+          setMessage("Contul a fost creat. Verifică e-mailul și confirmă adresa, apoi revino aici pentru conectare.");
+        } else {
+          setMessageType("success");
+          setMessage("Cont creat. Se deschide spațiul ALR…");
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        if (error) throw error;
+      }
+    } catch (error) {
+      setMessageType("error");
+      setMessage(error?.message || "A apărut o eroare. Încearcă din nou.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="alr-auth-screen">
+      <div className="alr-auth-card">
+        <div className="alr-auth-logo">ALR</div>
+        <p className="alr-auth-kicker">PLATFORMĂ DE MANAGEMENT PENTRU FIRME DE CURĂȚENIE</p>
+        <h1>{mode === "signin" ? "Bine ai revenit!" : "Creează contul firmei"}</h1>
+        <p className="alr-auth-intro">
+          {mode === "signin"
+            ? "Conectează-te pentru a accesa spațiul privat al firmei tale."
+            : "Creează un cont pentru a începe să folosești spațiul privat ALR al firmei."}
+        </p>
+        <form className="alr-auth-form" onSubmit={submit}>
+          {mode === "signup" && (
+            <label>
+              Numele firmei
+              <input value={companyName} onChange={(event) => setCompanyName(event.target.value)} required placeholder="Ex. Ma Société" autoComplete="organization" />
+            </label>
+          )}
+          <label>
+            E-mail
+            <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" placeholder="nume@firma.fr" />
+          </label>
+          <label>
+            Parolă
+            <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder="Minimum 8 caractere" />
+          </label>
+          <button className="alr-auth-submit" type="submit" disabled={busy}>
+            {busy ? "Se procesează…" : mode === "signin" ? "Conectare" : "Creează cont"}
+          </button>
+        </form>
+        {message && <p className={`alr-auth-message ${messageType}`}>{message}</p>}
+        <button className="alr-auth-switch" type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setMessage(""); }}>
+          {mode === "signin" ? "Nu ai cont? Creează contul firmei" : "Ai deja cont? Conectează-te"}
+        </button>
+        <small className="alr-auth-footnote">Datele spațiului sunt separate prin autentificare și politici de acces Supabase.</small>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) console.error("ALR auth session error:", error);
+      setSession(data?.session || null);
+      setAuthLoading(false);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setAuthLoading(false);
+    });
+
+    return () => {
+      active = false;
+      listener?.subscription?.unsubscribe();
+    };
+  }, []);
+
+  const signOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) console.error("ALR sign out error:", error);
+  };
+
+  if (authLoading) {
+    return (
+      <div className="alr-auth-screen">
+        <div className="alr-auth-card">
+          <div className="alr-auth-logo">ALR</div>
+          <h1>Se încarcă ALR…</h1>
+          <div className="alr-auth-spinner" />
+        </div>
+      </div>
+    );
+  }
+
+  return session
+    ? <ALRWorkspace key={session.user.id} session={session} onSignOut={signOut} />
+    : <ALRAuthGate />;
 }

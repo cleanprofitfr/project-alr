@@ -336,3 +336,82 @@ button { cursor: pointer; }
  .module span { width:35px; height:35px; }
  .module-back { right:17px!important; bottom:18px!important; width:53px!important; height:53px!important; }
 }
+
+/* ALR V3 — mobile-first redesign: distinct workspace, compact header and dock */
+:root { --alr-ink:#142b49; --alr-blue:#1769dc; --alr-cyan:#19a7d8; --alr-line:#e4ebf3; }
+.app { background:#f3f6fb; }
+.sidebar { width:282px; padding:24px 17px; background:linear-gradient(165deg,#0b2344 0%,#123d70 62%,#075c9f 100%); }
+.brand { padding:5px 8px 27px; }
+.logo { width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#fff,#dcecff);box-shadow:0 7px 20px #001a3a45; }
+.nav { min-height:46px;margin:3px 0;padding:11px 13px;border-radius:13px;font-size:13px; }
+.nav.active { background:linear-gradient(100deg,#1674e8,#2197e4);box-shadow:0 7px 18px #001a3a40;color:#fff; }
+.main { margin-left:282px; }
+.topbar { height:76px;padding:0 30px;justify-content:flex-start;gap:14px;background:rgba(255,255,255,.94);backdrop-filter:blur(16px); }
+.topbar h2 { flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px; }
+.topbar-notifications { width:44px;height:44px;border:0;border-radius:15px;background:#edf4ff;color:#1769dc;font-size:23px; }
+.language-picker { display:flex;align-items:center;gap:5px;max-width:145px;color:#52708e; }
+.language-picker select { width:100%;max-width:112px;min-width:0;padding:8px 25px 8px 9px;border:1px solid #e1e9f3;border-radius:10px;background:#f8faff;color:#29425e;font-size:12px; }
+.avatar { width:42px;height:42px;flex-shrink:0; }
+.content { max-width:1450px;padding:30px 34px 46px; }
+.welcome { min-height:190px;display:flex;flex-direction:column;justify-content:center;padding:32px 38px;border-radius:25px;background:radial-gradient(circle at 88% 18%,#52b9ff 0,transparent 28%),linear-gradient(118deg,#103c78 0%,#126bd0 58%,#20a0e9 100%);box-shadow:0 18px 40px #1769dc22; }
+.welcome::after { width:330px;height:330px;right:-65px;top:-175px;border:1px solid #ffffff30;box-shadow:0 0 0 35px #ffffff0b,0 0 0 70px #ffffff08; }
+.welcome p { font-size:10px;letter-spacing:2.5px; }
+.welcome h1 { font-size:34px;letter-spacing:-1.3px; }
+.welcome span { max-width:560px;font-size:14px;line-height:1.6; }
+.content > h3 { margin:30px 0 15px;font-size:19px;letter-spacing:-.3px; }
+.stats { gap:14px; }
+.stats .card { position:relative;min-height:145px;overflow:hidden;padding:20px 21px;border:1px solid #e7edf5;border-radius:19px;text-align:left;box-shadow:0 8px 24px #15395b08; }
+.stats .card::after { content:"";position:absolute;right:-24px;top:-34px;width:105px;height:105px;border-radius:50%;background:var(--stat-tint,#eaf3ff);opacity:.8; }
+.stats .card:nth-child(1){--stat-tint:#dcecff}.stats .card:nth-child(2){--stat-tint:#dcf7ea}.stats .card:nth-child(3){--stat-tint:#fff0d9}.stats .card:nth-child(4){--stat-tint:#ffe4e8}
+.stats .card span,.stats .card strong,.stats .card small { position:relative;z-index:1; }
+.stats .card strong { margin:13px 0 6px;font-size:34px; }
+.modules { grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+.module { min-height:82px;padding:14px 16px;border-radius:17px;font-size:13px;box-shadow:0 6px 18px #193c5b07; }
+.module span { width:43px;height:43px;border-radius:14px;background:#eaf3ff;color:#1769dc;font-size:19px; }
+.module:nth-child(4n+2) span {background:#e5f8ef;color:#15966a}.module:nth-child(4n+3) span{background:#fff3df;color:#d98a20}.module:nth-child(4n+4) span{background:#f0eaff;color:#7956c8}
+.module b { width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#f2f7ff;font-size:15px; }
+.dashboard-note { padding:20px 22px;border-radius:18px;box-shadow:0 6px 20px #193c5b07; }
+.card,.record-card,.page-card { border-radius:17px; }
+.primary-button,.secondary-button,.danger-button { min-height:42px;border-radius:11px; }
+.mobile-dock { display:none; }
+@media(max-width:900px) {
+ .main { margin-left:0; }
+ .topbar { position:sticky;top:0;z-index:22;height:68px;padding:0 14px;gap:10px; }
+ .topbar h2 { font-size:16px; }
+ .menu-button { width:42px;height:42px;display:grid;place-items:center;padding:0;border-radius:13px;background:#edf4ff;font-size:21px; }
+ .language-picker { max-width:42px;gap:0; }
+ .language-picker select { width:1px;max-width:1px;min-width:1px;height:1px;padding:0;border:0;opacity:0; }
+ .language-picker::before { content:"🌐";font-size:21px; }
+ .avatar { margin-left:0; }
+ .content { padding:18px 15px 100px; }
+ .welcome { min-height:170px;padding:25px 23px;border-radius:22px; }
+ .welcome h1 { font-size:27px; }
+ .welcome span { font-size:13px; }
+ .stats { gap:10px; }
+ .stats .card { min-height:132px;padding:16px;border-radius:17px; }
+ .stats .card strong { font-size:29px; }
+ .modules { grid-template-columns:1fr;gap:9px; }
+ .module { min-height:68px;padding:11px 13px;border-radius:15px; }
+ .module span { width:40px;height:40px; }
+ .mobile-dock { position:fixed;left:10px;right:10px;bottom:10px;z-index:24;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));border:1px solid #e3eaf3;border-radius:20px;background:rgba(255,255,255,.96);box-shadow:0 10px 35px #10274720;backdrop-filter:blur(18px); }
+ .dock-item { position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px;border:0;border-radius:13px;background:transparent;color:#718198; }
+ .dock-item>span { font-size:22px;line-height:1.1; }
+ .dock-item small { font-size:9px;font-weight:650; }
+ .dock-item.active { background:#eaf3ff;color:#1769dc; }
+ .dock-bell { position:relative; }
+ .dock-bell i { position:absolute;top:-5px;right:-12px;min-width:16px;height:16px;padding:0 3px;border-radius:99px;background:#e53945;color:#fff;font-size:9px;font-style:normal;font-weight:800;display:grid;place-items:center; }
+ .module-back { right:17px!important;bottom:92px!important;width:48px!important;height:48px!important;font-size:25px!important; }
+}
+@media(max-width:520px) {
+ .topbar { padding:0 12px;gap:8px; }
+ .topbar h2 { font-size:15px; }
+ .topbar-notifications { width:39px;height:39px;flex-basis:39px; }
+ .content { padding-left:13px;padding-right:13px; }
+ .welcome { min-height:158px; }
+ .content>h3 { margin-top:25px;font-size:17px; }
+ .stats .card { min-height:124px;padding:14px; }
+ .stats .card span { font-size:11px; }
+ .stats .card strong { font-size:27px; }
+ .module { font-size:12px; }
+ .mobile-dock { left:7px;right:7px;bottom:7px; }
+}

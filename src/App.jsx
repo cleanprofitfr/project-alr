@@ -450,7 +450,7 @@ function ALRWorkspace({ session, onSignOut }) {
   const [cloudStatus, setCloudStatus] = useState("loading");
 
   // Load this signed-in company's private workspace from Supabase.
-  // If it is the first login, migrate the existing local prototype data to the cloud.
+  // A newly registered company starts with a clean, isolated cloud workspace.
   useEffect(() => {
     let active = true;
     setCloudReady(false);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "./supabase.js";
+import { supabase, supabaseConfigured } from "./supabase.js";
 import "./App.css";
 
 const modules = [
@@ -435,9 +435,9 @@ function Field({ field, value, onChange, language = 'fr' }) {
 function ALRWorkspace({ session, onSignOut }) {
   const [page, setPage] = useState("dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [data, setData] = useState(readSaved);
-  const [companyProfile, setCompanyProfile] = useState(readCompanyProfile);
-  const [profileForm, setProfileForm] = useState(readCompanyProfile);
+  const [data, setData] = useState(emptyData);
+  const [companyProfile, setCompanyProfile] = useState(emptyCompanyProfile);
+  const [profileForm, setProfileForm] = useState(emptyCompanyProfile);
   const [profileEditing, setProfileEditing] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
@@ -471,26 +471,38 @@ function ALRWorkspace({ session, onSignOut }) {
         return;
       }
 
+      const accountProfile = {
+        ...emptyCompanyProfile,
+        name: session.user.user_metadata?.company_name || "",
+        email: session.user.email || "",
+      };
+
       if (row) {
         setData({ ...emptyData, ...(row.data || {}) });
-        const profile = { ...emptyCompanyProfile, ...(row.company_profile || {}) };
+        const profile = { ...accountProfile, ...(row.company_profile || {}) };
         setCompanyProfile(profile);
         setProfileForm(profile);
       } else {
+        // Never copy browser-local data into a new account: another firm's data
+        // may exist on the same device. A new account starts with a clean workspace.
+        setData(emptyData);
+        setCompanyProfile(accountProfile);
+        setProfileForm(accountProfile);
+
         const { error: insertError } = await supabase
           .from("alr_company_workspaces")
-          .upsert({
+          .insert({
             owner_id: session.user.id,
-            data: readSaved(),
-            company_profile: readCompanyProfile(),
+            data: emptyData,
+            company_profile: accountProfile,
             updated_at: new Date().toISOString(),
-          }, { onConflict: "owner_id" });
+          });
 
         if (!active) return;
         if (insertError) {
           console.error("ALR first cloud save error:", insertError);
           setCloudStatus("error");
-          setNotice("Nu am putut crea spațiul firmei în Supabase. Verifică scriptul SQL.");
+          setNotice("Nu am putut crea spațiul firmei în Supabase. Aplică scriptul SQL de configurare.");
           return;
         }
       }
@@ -508,8 +520,8 @@ function ALRWorkspace({ session, onSignOut }) {
   // Save workspace changes to the authenticated user's private company row.
   useEffect(() => {
     if (!cloudReady) return undefined;
-    localStorage.setItem("alr-data-v1", JSON.stringify(data));
-    localStorage.setItem("alr-company-profile-v1", JSON.stringify(companyProfile));
+    localStorage.setItem(`alr-data-v1:${session.user.id}`, JSON.stringify(data));
+    localStorage.setItem(`alr-company-profile-v1:${session.user.id}`, JSON.stringify(companyProfile));
 
     const timer = window.setTimeout(async () => {
       setCloudStatus("saving");
@@ -1289,6 +1301,10 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
+    if (!supabaseConfigured || !supabase) {
+      setAuthLoading(false);
+      return undefined;
+    }
     let active = true;
     supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
@@ -1309,9 +1325,22 @@ export default function App() {
   }, []);
 
   const signOut = async () => {
+    if (!supabase) return;
     const { error } = await supabase.auth.signOut();
     if (error) console.error("ALR sign out error:", error);
   };
+
+  if (!supabaseConfigured || !supabase) {
+    return (
+      <div className="alr-auth-screen">
+        <div className="alr-auth-card">
+          <div className="alr-auth-logo">ALR</div>
+          <h1>Conexiunea Supabase nu este configurată</h1>
+          <p>Adaugă VITE_SUPABASE_URL și VITE_SUPABASE_ANON_KEY în variabilele de mediu ale proiectului Vercel, apoi redeploy.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (authLoading) {
     return (

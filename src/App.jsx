@@ -812,10 +812,38 @@ export default function App() {
       </aside>
 
       <main className="main">
+        {page !== "dashboard" && (
+          <button
+            className="module-back-floating"
+            onClick={() => navigateTo("dashboard")}
+            aria-label={t("Retour au tableau de bord")}
+            title={t("Retour au tableau de bord")}
+            style={{
+              position: "fixed",
+              right: "18px",
+              bottom: "calc(28px + env(safe-area-inset-bottom, 0px))",
+              zIndex: 1100,
+              width: "58px",
+              height: "58px",
+              border: "0",
+              borderRadius: "50%",
+              background: "#1769dc",
+              color: "#fff",
+              boxShadow: "0 5px 18px rgba(23, 105, 220, 0.32)",
+              fontSize: "30px",
+              lineHeight: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
+          >
+            ←
+          </button>
+        )}
         <header className="topbar">
           <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={translate(language, "Ouvrir le menu")} aria-expanded={menuOpen}>☰</button>
           <h2>{t(current[1])}</h2>
-          {page !== "dashboard" && <button className="module-close module-back" onClick={() => navigateTo("dashboard")} aria-label={t("Retour au tableau de bord")} title={t("Retour au tableau de bord")}>←</button>}
           <label className="language-picker" title={t("Language")}>
             <span aria-hidden="true">🌐</span>
             <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}>

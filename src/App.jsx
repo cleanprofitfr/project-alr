@@ -443,6 +443,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState("");
   const [replacementChoices, setReplacementChoices] = useState({});
+  const [replacementEditing, setReplacementEditing] = useState({});
   const [language, setLanguage] = useState(() => localStorage.getItem("alr-language-v1") || "fr");
   const t = (value) => translate(language, value);
 
@@ -561,26 +562,54 @@ export default function App() {
   const assignReplacement = (item) => {
     const replacement = replacementChoices[item.id];
     if (!replacement) {
-      setNotice("Alege un angajat disponibil înainte de confirmare.");
+      setNotice("Alege un angajat înainte de confirmare.");
       return;
     }
+    if (replacement === item.replacementEmployee) {
+      setNotice("Acest angajat este deja înlocuitorul.");
+      return;
+    }
+    const oldReplacement = item.replacementEmployee || null;
+    const conflicts = data.schedule.filter((slot) =>
+      slot.date === item.date &&
+      String(slot.employee || "").trim().toLowerCase() === replacement.trim().toLowerCase() &&
+      !(slot.replacementFor === item.employee && slot.date === item.date)
+    );
+    if (conflicts.length && !window.confirm(`${replacement} are deja ${conflicts.length} tură/ture în program în această zi. Verifică orele înainte să continui. Schimbi totuși înlocuitorul?`)) return;
+
+    const historyEntry = {
+      from: oldReplacement,
+      to: replacement,
+      changedAt: new Date().toISOString(),
+    };
     const matchingSlots = data.schedule.filter((slot) =>
-      slot.date === item.date && String(slot.employee || "").trim().toLowerCase() === String(item.employee || "").trim().toLowerCase()
+      slot.date === item.date && (
+        String(slot.employee || "").trim().toLowerCase() === String(item.employee || "").trim().toLowerCase() ||
+        (slot.replacementFor === item.employee && (!oldReplacement || String(slot.employee || "").trim().toLowerCase() === oldReplacement.trim().toLowerCase()))
+      )
     );
     setData((old) => ({
       ...old,
       absences: old.absences.map((entry) => entry.id === item.id
-        ? { ...entry, replacementEmployee: replacement, replacementStatus: "Confirmat", replacementAt: new Date().toISOString() }
+        ? {
+            ...entry,
+            replacementEmployee: replacement,
+            replacementStatus: "Confirmat",
+            replacementAt: new Date().toISOString(),
+            replacementHistory: [...(entry.replacementHistory || []), historyEntry],
+          }
         : entry),
       schedule: old.schedule.map((slot) =>
-        slot.date === item.date && String(slot.employee || "").trim().toLowerCase() === String(item.employee || "").trim().toLowerCase()
-          ? { ...slot, employee: replacement, replacementFor: item.employee }
-          : slot
+        slot.date === item.date && (
+          String(slot.employee || "").trim().toLowerCase() === String(item.employee || "").trim().toLowerCase() ||
+          (slot.replacementFor === item.employee && (!oldReplacement || String(slot.employee || "").trim().toLowerCase() === oldReplacement.trim().toLowerCase()))
+        ) ? { ...slot, employee: replacement, replacementFor: item.employee } : slot
       ),
     }));
+    setReplacementEditing((old) => ({ ...old, [item.id]: false }));
     setNotice(matchingSlots.length
-      ? `Înlocuitor confirmat: ${replacement}. Programul a fost actualizat.`
-      : `Înlocuitor confirmat: ${replacement}. Adaugă/verifică tura în program.`);
+      ? `Înlocuitor actualizat: ${replacement}. Programul a fost actualizat.`
+      : `Înlocuitor actualizat: ${replacement}. Verifică și programul turei.`);
   };
 
   const deleteItem = (item) => {
@@ -1005,9 +1034,18 @@ export default function App() {
                               <button className="danger-button" onClick={() => updateAbsenceStatus(item, "Refusé")}>Respinge</button>
                             </div>
                           )}
-                          {item.status === "Accepté" && !item.replacementEmployee && (
+                          {item.status === "Accepté" && item.replacementEmployee && !replacementEditing[item.id] && (
+                            <div className="replacement-change-row">
+                              <small>Înlocuitor repartizat. Poți schimba persoana dacă se modifică situația.</small>
+                              <button className="secondary-button" onClick={() => {
+                                setReplacementChoices((old) => ({ ...old, [item.id]: item.replacementEmployee }));
+                                setReplacementEditing((old) => ({ ...old, [item.id]: true }));
+                              }}>Schimbă înlocuitorul</button>
+                            </div>
+                          )}
+                          {item.status === "Accepté" && (!item.replacementEmployee || replacementEditing[item.id]) && (
                             <div className="replacement-panel">
-                              <label htmlFor={`replacement-${item.id}`}>Alege înlocuitorul</label>
+                              <label htmlFor={`replacement-${item.id}`}>{item.replacementEmployee ? "Alege noul înlocuitor" : "Alege înlocuitorul"}</label>
                               <select id={`replacement-${item.id}`} value={replacementChoices[item.id] || ""} onChange={(event) => setReplacementChoices((old) => ({ ...old, [item.id]: event.target.value }))}>
                                 <option value="">Selectează un angajat activ...</option>
                                 {data.employees.filter((employee) => employee.status !== "Inactif").map((employee) => {
@@ -1015,8 +1053,10 @@ export default function App() {
                                   return name && name !== item.employee ? <option key={employee.id} value={name}>{name}{employee.location ? ` · ${employee.location}` : ""}</option> : null;
                                 })}
                               </select>
-                              <button className="primary-button" onClick={() => assignReplacement(item)}>Confirmă înlocuitorul</button>
-                              <small>Verifică disponibilitatea angajatului și programul înainte de confirmare.</small>
+                              <button className="primary-button" onClick={() => assignReplacement(item)}>{item.replacementEmployee ? "Salvează noul înlocuitor" : "Confirmă înlocuitorul"}</button>
+                              {item.replacementEmployee && <button className="secondary-button" onClick={() => setReplacementEditing((old) => ({ ...old, [item.id]: false }))}>Anulează</button>}
+                              <small>ALR avertizează dacă angajatul are deja ture în aceeași zi. Verifică orele înainte de confirmare.</small>
+                              {item.replacementHistory?.length > 0 && <small>Modificări anterioare: {item.replacementHistory.map((h) => `${h.from || "—"} → ${h.to}`).join("; ")}</small>}
                             </div>
                           )}
                           {item.status === "Accepté" && !data.employees.some((employee) => employee.status !== "Inactif" && [employee.firstName, employee.lastName].filter(Boolean).join(" ") !== item.employee) && !item.replacementEmployee && <p className="absence-help">Nu există încă alți angajați activi în lista firmei. Adaugă angajați în modulul Angajați.</p>}

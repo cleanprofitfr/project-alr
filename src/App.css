@@ -216,3 +216,8 @@ button { cursor: pointer; }
     height: 58px !important;
   }
 }
+
+/* ALR: change assigned replacement */
+.replacement-change-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.replacement-change-row small { color: #738198; font-size: 12px; flex: 1 1 180px; }
+.replacement-panel .secondary-button { min-height: 42px; }

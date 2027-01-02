@@ -13,6 +13,8 @@ create table if not exists public.alr_company_workspaces (
 
 -- Keep an existing ALR table compatible with the current app.
 alter table public.alr_company_workspaces
+  add column if not exists owner_id uuid references auth.users(id) on delete cascade;
+alter table public.alr_company_workspaces
   add column if not exists data jsonb not null default '{}'::jsonb;
 alter table public.alr_company_workspaces
   add column if not exists company_profile jsonb not null default '{}'::jsonb;
@@ -26,10 +28,22 @@ create unique index if not exists alr_company_workspaces_owner_id_uidx
 
 alter table public.alr_company_workspaces enable row level security;
 
--- Recreate only ALR's own policies so this script can safely be run again.
-drop policy if exists alr_workspace_select_own on public.alr_company_workspaces;
-drop policy if exists alr_workspace_insert_own on public.alr_company_workspaces;
-drop policy if exists alr_workspace_update_own on public.alr_company_workspaces;
+-- Remove any older or overly broad policies on this table before
+-- installing the strict per-owner rules below. RLS policies are OR-combined.
+do $
+declare
+  policy_record record;
+begin
+  for policy_record in
+    select policyname
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'alr_company_workspaces'
+  loop
+    execute format('drop policy if exists %I on public.alr_company_workspaces', policy_record.policyname);
+  end loop;
+end
+$;
 
 create policy alr_workspace_select_own
   on public.alr_company_workspaces

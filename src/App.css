@@ -238,3 +238,11 @@ button { cursor: pointer; }
   font-size: 12px;
   font-weight: 600;
 }
+
+
+/* Bulk selection controls */
+.bulk-select-label, .record-select { display: inline-flex; align-items: center; gap: 8px; color: #52657d; font-size: 13px; font-weight: 600; }
+.bulk-select-label input, .record-select input { width: 18px; height: 18px; accent-color: #1769dc; cursor: pointer; }
+.record-select { align-self: flex-start; padding: 4px 2px; flex: 0 0 auto; }
+.record-card { align-items: flex-start; }
+@media (max-width: 760px) { .bulk-select-label { min-height: 40px; } .record-select { padding-top: 10px; } }

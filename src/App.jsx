@@ -461,6 +461,7 @@ export default function App() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
   const [search, setSearch] = useState("");
+  const [selectedIds, setSelectedIds] = useState([]);
   const [notice, setNotice] = useState("");
   const [replacementChoices, setReplacementChoices] = useState({});
   const [replacementEditing, setReplacementEditing] = useState({});
@@ -693,6 +694,7 @@ export default function App() {
       [entry.sourcePage]: [...(old[entry.sourcePage] || []), entry.item],
       trash: old.trash.filter((x) => x.id !== entry.id),
     }));
+    setSelectedIds((old) => old.filter((id) => id !== entry.id));
     setNotice("Element restaurat.");
   };
 
@@ -722,6 +724,29 @@ export default function App() {
   const rows = definition ? data[page].filter((item) =>
     JSON.stringify(item).toLowerCase().includes(search.toLowerCase())
   ) : [];
+  const visibleSelected = rows.length > 0 && rows.every((item) => selectedIds.includes(item.id));
+  const toggleSelectAll = (checked) => setSelectedIds(checked ? rows.map((item) => item.id) : []);
+  const toggleSelected = (id, checked) => setSelectedIds((old) => checked ? [...new Set([...old, id])] : old.filter((x) => x !== id));
+  const bulkAction = () => {
+    const selected = rows.filter((item) => selectedIds.includes(item.id));
+    if (!selected.length) return;
+    if (page === "trash") {
+      const removable = selected.filter((entry) => entry.sourcePage !== "invoices");
+      const protectedCount = selected.length - removable.length;
+      if (!removable.length) { setNotice("Elementele selectate sunt protejate pentru păstrare."); return; }
+      if (!window.confirm(`Ștergi definitiv ${removable.length} element(e) selectat(e)? ${protectedCount ? `${protectedCount} factură(e) protejată(e) vor rămâne.` : ""}`)) return;
+      const ids = new Set(removable.map((entry) => entry.id));
+      setData((old) => ({ ...old, trash: old.trash.filter((entry) => !ids.has(entry.id)) }));
+      setSelectedIds([]);
+      setNotice(`${removable.length} element(e) șters(e) definitiv. ${protectedCount ? `${protectedCount} element(e) protejat(e) au rămas.` : ""}`);
+      return;
+    }
+    if (!window.confirm(`Muți ${selected.length} element(e) selectat(e) în Coșul de gunoi?`)) return;
+    const ids = new Set(selected.map((item) => item.id));
+    setData((old) => ({ ...old, [page]: old[page].filter((item) => !ids.has(item.id)), trash: [...(old.trash || []), ...selected.map((item) => moveToTrash(page, item))] }));
+    setSelectedIds([]);
+    setNotice(`${selected.length} element(e) mutat(e) în Coșul de gunoi.`);
+  };
 
   const counts = useMemo(() => ({
     employees: data.employees.filter((x) => x.status !== "Inactif").length,
@@ -1113,12 +1138,15 @@ export default function App() {
                 {page === "trash" && <p className="absence-help">Elementele șterse ajung aici. Le poți restaura sau șterge definitiv. Facturile sunt protejate până la configurarea regulilor legale de păstrare.</p>}
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Rechercher...")} aria-label={t("Rechercher...")} />
                 <span>{rows.length} {t("élément(s)")}</span>
+                {rows.length > 0 && <label className="bulk-select-label"><input type="checkbox" checked={visibleSelected} onChange={(event) => toggleSelectAll(event.target.checked)} /> Selectează tot</label>}
+                {selectedIds.filter((id) => rows.some((row) => row.id === id)).length > 0 && <button className="danger-button" onClick={bulkAction}>{page === "trash" ? "Șterge definitiv selecția" : "Mută selecția în coș"} ({selectedIds.filter((id) => rows.some((row) => row.id === id)).length})</button>}
                 {page === "trash" && <button className="danger-button" onClick={emptyTrash}>Golește coșul (șterge definitiv)</button>}
               </div>
               {rows.length ? (
                 <div className="record-list">
                   {rows.map((item) => (
                     <article className="record-card" key={item.id}>
+                      <label className="record-select"><input type="checkbox" checked={selectedIds.includes(item.id)} onChange={(event) => toggleSelected(item.id, event.target.checked)} aria-label={`Selectează ${definition.summary(item) || "element"}`} /></label>
                       <div className="record-main">
                         <div className="record-icon">{current[2]}</div>
                         <div className="record-text">

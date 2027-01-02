@@ -9,6 +9,7 @@ const modules = [
   ["schedule", "Planning", "▦"],
   ["missions", "Missions", "✓"],
   ["absences", "Absences et retards", "◷"],
+  ["notifications", "Notificări", "♧"],
   ["clients", "Clients", "♧"],
   ["quotes", "Devis", "▤"],
   ["invoices", "Factures", "▧"],
@@ -19,7 +20,7 @@ const modules = [
 
 const emptyData = {
   employees: [], teams: [], locations: [], schedule: [], missions: [],
-  absences: [], clients: [], quotes: [], invoices: [], stock: [],
+  absences: [], notifications: [], clients: [], quotes: [], invoices: [], stock: [],
 };
 
 const definitions = {
@@ -106,6 +107,18 @@ const definitions = {
     ],
     summary: (x) => `${x.type || "Signalement"} · ${x.employee || ""}`,
     subtitle: (x) => [x.date, x.status, x.reason].filter(Boolean).join(" · "),
+  },
+  notifications: {
+    singular: "o notificare",
+    fields: [
+      ["recipient", "Angajat", "text", true],
+      ["title", "Titlu", "text", true],
+      ["message", "Mesaj", "textarea", true],
+      ["date", "Data", "date"],
+      ["status", "Stare", "select", true, ["Necitită", "Citită"]],
+    ],
+    summary: (x) => `${x.title || "Notificare"} · ${x.recipient || ""}`,
+    subtitle: (x) => [x.date, x.message, x.status].filter(Boolean).join(" · "),
   },
   clients: {
     singular: "un client",
@@ -605,6 +618,19 @@ export default function App() {
           (slot.replacementFor === item.employee && (!oldReplacement || String(slot.employee || "").trim().toLowerCase() === oldReplacement.trim().toLowerCase()))
         ) ? { ...slot, employee: replacement, replacementFor: item.employee } : slot
       ),
+      notifications: [
+        ...(old.notifications || []),
+        {
+          id: makeId(), recipient: replacement, title: "Tură nouă repartizată",
+          message: `Ai fost repartizat(ă) în locul lui ${item.employee} la ${matchingSlots[0]?.location || "locația stabilită"}. Program: ${matchingSlots[0]?.start || "—"}${matchingSlots[0]?.end ? `–${matchingSlots[0].end}` : ""}. Verifică detaliile turei cu administratorul.`,
+          date: item.date, status: "Necitită", createdAt: new Date().toISOString(),
+        },
+        ...(oldReplacement ? [{
+          id: makeId(), recipient: oldReplacement, title: "Modificare repartizare",
+          message: `Nu mai ești repartizat(ă) ca înlocuitor pentru absența lui ${item.employee} din ${item.date}.`,
+          date: item.date, status: "Necitită", createdAt: new Date().toISOString(),
+        }] : []),
+      ],
     }));
     setReplacementEditing((old) => ({ ...old, [item.id]: false }));
     setNotice(matchingSlots.length
@@ -1005,9 +1031,10 @@ export default function App() {
             <>
               <div className="section-heading">
                 <div><h3>{t(current[1])}</h3><p>{t("Gérez les informations et suivez leur évolution.")}</p></div>
-                <button className="primary-button" onClick={startAdd}>＋ {t("Ajouter")}</button>
+                {page !== "notifications" && <button className="primary-button" onClick={startAdd}>＋ {t("Ajouter")}</button>}
               </div>
               <div className="toolbar">
+                {page === "notifications" && <p className="absence-help">Notificări demonstrative salvate local pe acest dispozitiv. Pentru livrare reală către telefonul angajatului va fi necesar backend și conturi de utilizator.</p>}
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Rechercher...")} aria-label={t("Rechercher...")} />
                 <span>{rows.length} {t("élément(s)")}</span>
               </div>
@@ -1063,15 +1090,15 @@ export default function App() {
                         </div>
                       )}
                       <div className="record-actions">
-                        {page === "quotes" && <button className="primary-button" onClick={() => downloadQuotePdf(item)}>PDF</button>}
-                        {page === "invoices" && <button className="primary-button" onClick={() => downloadInvoicePdf(item)}>PDF</button>}
-                        <button className="secondary-button" onClick={() => startEdit(item)}>{t("Modifier")}</button>
-                        <button className="danger-button" onClick={() => deleteItem(item)}>{t("Supprimer")}</button>
+                        {page === "notifications" && item.status === "Necitită" && <button className="secondary-button" onClick={() => setData((old) => ({ ...old, notifications: old.notifications.map((n) => n.id === item.id ? { ...n, status: "Citită" } : n) }))}>Marchează citită</button>}
+                        {page !== "notifications" && page === "quotes" && <button className="primary-button" onClick={() => downloadQuotePdf(item)}>PDF</button>}
+                        {page !== "notifications" && page === "invoices" && <button className="primary-button" onClick={() => downloadInvoicePdf(item)}>PDF</button>}
+                        {page !== "notifications" && <><button className="secondary-button" onClick={() => startEdit(item)}>{t("Modifier")}</button><button className="danger-button" onClick={() => deleteItem(item)}>{t("Supprimer")}</button></>}
                       </div>
                     </article>
                   ))}
                 </div>
-              ) : <div className="empty-state"><div>▤</div><h3>{t("Aucun élément pour le moment")}</h3><p>{t("Ajoutez votre premier élément pour commencer à utiliser ce module.")}</p><button className="primary-button" onClick={startAdd}>＋ {t("Ajouter")} {t(definition.singular)}</button></div>}
+              ) : <div className="empty-state"><div>▤</div><h3>{t("Aucun élément pour le moment")}</h3><p>{t("Ajoutez votre premier élément pour commencer à utiliser ce module.")}</p>{page !== "notifications" && <button className="primary-button" onClick={startAdd}>＋ {t("Ajouter")} {t(definition.singular)}</button>}</div>}
             </>
           ) : (
             <div className="card page-card"><h3>{t("Rapports")}</h3>

@@ -366,7 +366,7 @@ export default function App() {
     const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Devis ${escapeHtml(quote.number)}</title>
       <style>
         body{font-family:Arial,sans-serif;color:#172b4d;margin:38px;line-height:1.45}
-        .top{background:#123b70;color:#fff;padding:24px;border-radius:12px}
+        
         h1{margin:0 0 5px;font-size:27px}.muted{color:#718198}
         .row{display:flex;justify-content:space-between;gap:25px;margin:28px 0}
         .box{width:48%}.label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#718198}
@@ -376,11 +376,9 @@ export default function App() {
         .right{text-align:right}.totals{margin:25px 0 0 auto;width:300px}
         .total{font-size:20px;font-weight:bold;color:#1769dc;border-top:2px solid #1769dc}
         .footer{margin-top:55px;border-top:1px solid #dfe7f1;padding-top:15px;color:#718198;font-size:11px}
-        @media print{body{margin:18mm}.top{print-color-adjust:exact;-webkit-print-color-adjust:exact}th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+        @media print{body{margin:18mm}th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
       </style></head><body>
-      <div class="top">${quote.companyLogo ? `<img src="${quote.companyLogo}" alt="Logo" style="max-width:130px;max-height:70px;object-fit:contain;display:block;margin-bottom:12px">` : ""}<h1>${escapeHtml(quote.companyName || "Votre entreprise")}</h1>
-      <div>${escapeHtml(quote.companyAddress || "")}</div>
-      <div>${escapeHtml(quote.companyPhone || "")} ${escapeHtml(quote.companyEmail || "")}</div></div>
+      ${quote.companyLogo ? `<div style="display:flex;justify-content:flex-end;align-items:center;margin:0 0 24px"><img src="${quote.companyLogo}" alt="Logo de l'entreprise" style="max-width:170px;max-height:95px;object-fit:contain;background:transparent"></div>` : ""}
       <div class="row"><div class="box"><div class="label">Devis</div><h2>${escapeHtml(quote.number)}</h2><div>Date : ${escapeHtml(quote.date)}</div><div>Statut : ${escapeHtml(quote.status)}</div></div>
       <div class="box"><div class="label">Client</div><h2>${escapeHtml(quote.client)}</h2><div>${escapeHtml(quote.clientAddress || "")}</div></div></div>
       <table><thead><tr><th>Prestation</th><th class="right">Montant HT</th></tr></thead>

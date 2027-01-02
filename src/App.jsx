@@ -9,7 +9,7 @@ const modules = [
   ["schedule", "Planning", "▦"],
   ["missions", "Missions", "✓"],
   ["absences", "Absences et retards", "◷"],
-  ["notifications", "Notificări", "♧"],
+  ["notifications", "Notificări", "🔔"],
   ["trash", "Coș de gunoi", "▤"],
   ["clients", "Clients", "♧"],
   ["quotes", "Devis", "▤"],
@@ -1250,7 +1250,7 @@ export default function App() {
         <button className={page === "dashboard" ? "dock-item active" : "dock-item"} onClick={() => navigateTo("dashboard")}><span>⌂</span><small>Acasă</small></button>
         <button className={page === "employees" ? "dock-item active" : "dock-item"} onClick={() => navigateTo("employees")}><span>♙</span><small>Personal</small></button>
         <button className={page === "schedule" ? "dock-item active" : "dock-item"} onClick={() => navigateTo("schedule")}><span>▦</span><small>Program</small></button>
-        <button className={page === "notifications" ? "dock-item active" : "dock-item"} onClick={() => navigateTo("notifications")}><span className="dock-bell">♧{unreadCount > 0 && <i>{unreadCount > 9 ? "9+" : unreadCount}</i>}</span><small>Notificări</small></button>
+        <button className={page === "notifications" ? "dock-item active" : "dock-item"} onClick={() => navigateTo("notifications")}><span className="dock-bell">🔔{unreadCount > 0 && <i>{unreadCount > 9 ? "9+" : unreadCount}</i>}</span><small>Notificări</small></button>
         <button className="dock-item" onClick={() => setMenuOpen(true)}><span>☷</span><small>Mai mult</small></button>
       </nav>
 

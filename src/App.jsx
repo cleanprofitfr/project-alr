@@ -1013,9 +1013,8 @@ export default function App() {
         <header className="topbar">
           <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={translate(language, "Ouvrir le menu")} aria-expanded={menuOpen}>☰</button>
           <h2>{t(current[1])}</h2>
-          {page !== "dashboard" && <button className="module-close module-back" onClick={() => navigateTo("dashboard")} aria-label={t("Retour au tableau de bord")} title={t("Retour au tableau de bord")}>←</button>}
           <button className="topbar-notifications" onClick={() => navigateTo("notifications")} aria-label={`${t("Notificări")}${unreadCount ? `, ${unreadCount} ${t("necitite")}` : ""}`} title={t("Notificări")}>
-            <span aria-hidden="true">♧</span>
+            <span className="bell-icon" aria-hidden="true">🔔</span>
             {unreadCount > 0 && <span className="topbar-notification-dot">{unreadCount > 9 ? "9+" : unreadCount}</span>}
           </button>
           <label className="language-picker" title={t("Language")}>
@@ -1026,6 +1025,11 @@ export default function App() {
           </label>
           <div className="avatar">A</div>
         </header>
+        {page !== "dashboard" && (
+          <button className="floating-back" onClick={() => navigateTo("dashboard")} aria-label={t("Retour au tableau de bord")} title={t("Retour au tableau de bord")}>
+            ←
+          </button>
+        )}
 
         <section className="content">
           <div className="welcome">

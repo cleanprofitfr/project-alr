@@ -221,3 +221,20 @@ button { cursor: pointer; }
 .replacement-change-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .replacement-change-row small { color: #738198; font-size: 12px; flex: 1 1 180px; }
 .replacement-panel .secondary-button { min-height: 42px; }
+
+
+/* ALR recycle bin */
+.record-actions .danger-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.record-actions .replacement-confirmed {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: #eef4fb;
+  color: #52657e;
+  font-size: 12px;
+  font-weight: 600;
+}

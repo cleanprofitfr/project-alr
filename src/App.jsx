@@ -10,6 +10,7 @@ const modules = [
   ["missions", "Missions", "✓"],
   ["absences", "Absences et retards", "◷"],
   ["notifications", "Notificări", "♧"],
+  ["trash", "Coș de gunoi", "▤"],
   ["clients", "Clients", "♧"],
   ["quotes", "Devis", "▤"],
   ["invoices", "Factures", "▧"],
@@ -20,7 +21,7 @@ const modules = [
 
 const emptyData = {
   employees: [], teams: [], locations: [], schedule: [], missions: [],
-  absences: [], notifications: [], clients: [], quotes: [], invoices: [], stock: [],
+  absences: [], notifications: [], clients: [], quotes: [], invoices: [], stock: [], trash: [],
 };
 
 const definitions = {
@@ -119,6 +120,12 @@ const definitions = {
     ],
     summary: (x) => `${x.title || "Notificare"} · ${x.recipient || ""}`,
     subtitle: (x) => [x.date, x.message, x.status].filter(Boolean).join(" · "),
+  },
+  trash: {
+    singular: "un element șters",
+    fields: [],
+    summary: (x) => x.item?.title || x.item?.name || x.item?.employee || x.item?.number || x.item?.company || x.item?.recipient || "Element șters",
+    subtitle: (x) => `${x.sourceLabel || x.sourcePage} · Șters la ${new Date(x.deletedAt).toLocaleString()}`,
   },
   clients: {
     singular: "un client",
@@ -662,10 +669,51 @@ export default function App() {
     setNotice(accepted ? `Tura a fost acceptată de ${notification.recipient}, iar programul a fost actualizat.` : `${notification.recipient} a refuzat. Alege alt înlocuitor.`);
   };
 
+  const moveToTrash = (sourcePage, item) => ({
+    id: makeId(), sourcePage, sourceLabel: modules.find((entry) => entry[0] === sourcePage)?.[1] || sourcePage,
+    item, deletedAt: new Date().toISOString(),
+  });
+
   const deleteItem = (item) => {
-    if (!window.confirm(t("Supprimer cet élément ? Cette action est définitive sur cet appareil."))) return;
-    setData((old) => ({ ...old, [page]: old[page].filter((x) => x.id !== item.id) }));
-    setNotice(t("Élément supprimé."));
+    if (!window.confirm("Muți acest element în Coșul de gunoi? Îl vei putea restaura sau șterge definitiv de acolo.")) return;
+    setData((old) => ({
+      ...old,
+      [page]: old[page].filter((x) => x.id !== item.id),
+      trash: [...(old.trash || []), moveToTrash(page, item)],
+    }));
+    setNotice("Element mutat în Coșul de gunoi.");
+  };
+
+  const restoreTrashItem = (entry) => {
+    setData((old) => ({
+      ...old,
+      [entry.sourcePage]: [...(old[entry.sourcePage] || []), entry.item],
+      trash: old.trash.filter((x) => x.id !== entry.id),
+    }));
+    setNotice("Element restaurat.");
+  };
+
+  const permanentlyDeleteTrashItem = (entry) => {
+    if (entry.sourcePage === "invoices") {
+      setNotice("Această factură este protejată. Configurează mai întâi regulile legale de păstrare pentru țara firmei.");
+      return;
+    }
+    if (!window.confirm("Ștergi definitiv acest element? Acțiunea nu poate fi anulată.")) return;
+    setData((old) => ({ ...old, trash: old.trash.filter((x) => x.id !== entry.id) }));
+    setNotice("Element șters definitiv.");
+  };
+
+  const emptyTrash = () => {
+    const removable = (data.trash || []).filter((entry) => entry.sourcePage !== "invoices");
+    const protectedCount = (data.trash || []).length - removable.length;
+    if (!removable.length) {
+      setNotice("Coșul nu conține elemente care pot fi șterse definitiv.");
+      return;
+    }
+    if (!window.confirm(`Ștergi definitiv ${removable.length} element(e) din Coșul de gunoi? ${protectedCount ? `${protectedCount} factură(e) protejată(e) vor fi păstrate.` : ""}`)) return;
+    const removableIds = new Set(removable.map((entry) => entry.id));
+    setData((old) => ({ ...old, trash: old.trash.filter((entry) => !removableIds.has(entry.id)) }));
+    setNotice(`${removable.length} element(e) șters(e) definitiv. ${protectedCount ? `${protectedCount} factură(e) au rămas protejate.` : ""}`);
   };
 
   const rows = definition ? data[page].filter((item) =>
@@ -1059,8 +1107,10 @@ export default function App() {
               </div>
               <div className="toolbar">
                 {page === "notifications" && <p className="absence-help">Notificări demonstrative salvate local pe acest dispozitiv. Pentru livrare reală către telefonul angajatului va fi necesar backend și conturi de utilizator.</p>}
+                {page === "trash" && <p className="absence-help">Elementele șterse ajung aici. Le poți restaura sau șterge definitiv. Facturile sunt protejate până la configurarea regulilor legale de păstrare.</p>}
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Rechercher...")} aria-label={t("Rechercher...")} />
                 <span>{rows.length} {t("élément(s)")}</span>
+                {page === "trash" && <button className="danger-button" onClick={emptyTrash}>Golește coșul (șterge definitiv)</button>}
               </div>
               {rows.length ? (
                 <div className="record-list">
@@ -1116,20 +1166,26 @@ export default function App() {
                         </div>
                       )}
                       <div className="record-actions">
+                        {page === "trash" && <>
+                          <span className="replacement-confirmed">{item.sourcePage === "invoices" ? "Document protejat pentru păstrare" : "În coșul de gunoi"}</span>
+                          <button className="secondary-button" onClick={() => restoreTrashItem(item)}>Restaurează</button>
+                          <button className="danger-button" disabled={item.sourcePage === "invoices"} onClick={() => permanentlyDeleteTrashItem(item)}>{item.sourcePage === "invoices" ? "Protejat" : "Șterge definitiv"}</button>
+                        </>}
                         {page === "notifications" && item.title === "Solicitare de înlocuire" && item.responseStatus === "În așteptare" && <div className="absence-actions">
                           <button className="primary-button" onClick={() => respondToReplacement(item, true)}>Acceptă tura</button>
                           <button className="danger-button" onClick={() => respondToReplacement(item, false)}>Refuză tura</button>
                         </div>}
                         {page === "notifications" && item.responseStatus && item.responseStatus !== "În așteptare" && <span className="replacement-confirmed">Răspuns: {item.responseStatus}</span>}
                         {page === "notifications" && item.status === "Necitită" && <button className="secondary-button" onClick={() => setData((old) => ({ ...old, notifications: old.notifications.map((n) => n.id === item.id ? { ...n, status: "Citită" } : n) }))}>Marchează citită</button>}
+                        {page === "notifications" && <button className="danger-button" onClick={() => { if (window.confirm("Muți notificarea în Coșul de gunoi?")) setData((old) => ({ ...old, notifications: old.notifications.filter((n) => n.id !== item.id), trash: [...(old.trash || []), moveToTrash("notifications", item)] })); }}>Mută în coș</button>}
                         {page !== "notifications" && page === "quotes" && <button className="primary-button" onClick={() => downloadQuotePdf(item)}>PDF</button>}
                         {page !== "notifications" && page === "invoices" && <button className="primary-button" onClick={() => downloadInvoicePdf(item)}>PDF</button>}
-                        {page !== "notifications" && <><button className="secondary-button" onClick={() => startEdit(item)}>{t("Modifier")}</button><button className="danger-button" onClick={() => deleteItem(item)}>{t("Supprimer")}</button></>}
+                        {page !== "notifications" && page !== "trash" && <><button className="secondary-button" onClick={() => startEdit(item)}>{t("Modifier")}</button><button className="danger-button" onClick={() => deleteItem(item)}>{t("Supprimer")}</button></>}
                       </div>
                     </article>
                   ))}
                 </div>
-              ) : <div className="empty-state"><div>▤</div><h3>{t("Aucun élément pour le moment")}</h3><p>{t("Ajoutez votre premier élément pour commencer à utiliser ce module.")}</p>{page !== "notifications" && <button className="primary-button" onClick={startAdd}>＋ {t("Ajouter")} {t(definition.singular)}</button>}</div>}
+              ) : <div className="empty-state"><div>▤</div><h3>{t("Aucun élément pour le moment")}</h3><p>{t("Ajoutez votre premier élément pour commencer à utiliser ce module.")}</p>{page !== "notifications" && page !== "trash" && <button className="primary-button" onClick={startAdd}>＋ {t("Ajouter")} {t(definition.singular)}</button>}</div>}
             </>
           ) : (
             <div className="card page-card"><h3>{t("Rapports")}</h3>

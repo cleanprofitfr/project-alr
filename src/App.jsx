@@ -15,7 +15,6 @@ const modules = [
   ["stock", "Stock et matériel", "▣"],
   ["reports", "Rapports", "▥"],
   ["company", "Profil de l'entreprise", "◉"],
-  ["help", "Aide et informations légales", "ⓘ"],
 ];
 
 const emptyData = {
@@ -339,136 +338,7 @@ Object.entries(alrTranslationCompletion).forEach(([locale, entries]) => {
   extraTranslations[locale] = { ...(extraTranslations[locale] || {}), ...entries };
 });
 
-const helpTranslations = {
-  ro: {
-    "Aide et informations légales":"Ajutor și informații legale",
-    "Retrouvez l’assistance et les informations relatives à l’utilisation de la plateforme ALR.":"Găsiți asistență și informații despre utilizarea platformei ALR.",
-    "Mentions légales":"Mențiuni legale",
-    "Informations sur l’éditeur de la plateforme et l’hébergement. À compléter avant la mise en production.":"Informații despre operatorul platformei și găzduire. De completat înainte de lansare.",
-    "Politique de confidentialité":"Politica de confidențialitate",
-    "Informations sur les données personnelles, leurs usages, leur durée de conservation et les droits des personnes. À rédiger et vérifier.":"Informații despre datele personale, utilizarea și păstrarea lor, precum și drepturile persoanelor. De redactat și verificat.",
-    "Conditions générales d’utilisation (CGU)":"Condiții generale de utilizare (CGU)",
-    "Règles d’accès et d’utilisation de la plateforme ALR. À rédiger et vérifier.":"Regulile de acces și utilizare a platformei ALR. De redactat și verificat.",
-    "Conditions générales de vente (CGV)":"Condiții generale de vânzare (CGV)",
-    "À publier si ALR propose des abonnements ou des services payants.":"De publicat dacă ALR oferă abonamente sau servicii contra cost.",
-    "Cookies et traceurs":"Cookie-uri și tehnologii de urmărire",
-    "Informations et choix relatifs aux cookies et traceurs, selon les technologies réellement utilisées.":"Informații și opțiuni privind cookie-urile și tehnologiile de urmărire utilizate efectiv.",
-    "Support technique":"Asistență tehnică",
-    "Espace destiné aux demandes d’aide et au signalement des problèmes. Le canal de contact sera configuré avant le lancement.":"Spațiu pentru solicitări de ajutor și raportarea problemelor. Canalul de contact va fi configurat înainte de lansare.",
-    "Contact":"Contact",
-    "Coordonnées officielles d’ALR à renseigner avant la mise en production.":"Datele oficiale de contact ALR vor fi completate înainte de lansare.",
-    "Centre d’aide":"Centru de ajutor",
-    "Guides et réponses aux questions fréquentes. Les contenus seront ajoutés progressivement.":"Ghiduri și răspunsuri la întrebări frecvente. Conținutul va fi adăugat treptat.",
-    "Important : ces rubriques sont des emplacements de préparation. Les textes juridiques, coordonnées et obligations applicables devront être complétés et vérifiés pour chaque pays avant le lancement commercial.":"Important: aceste secțiuni sunt momentan structuri de pregătire. Textele juridice, datele de contact și obligațiile aplicabile trebuie completate și verificate pentru fiecare țară înainte de lansarea comercială."
-  },
-  en: {
-    "Aide et informations légales":"Help & legal information",
-    "Retrouvez l’assistance et les informations relatives à l’utilisation de la plateforme ALR.":"Find support and information about using the ALR platform.",
-    "Mentions légales":"Legal notice",
-    "Informations sur l’éditeur de la plateforme et l’hébergement. À compléter avant la mise en production.":"Information about the platform operator and hosting. To be completed before launch.",
-    "Politique de confidentialité":"Privacy policy",
-    "Informations sur les données personnelles, leurs usages, leur durée de conservation et les droits des personnes. À rédiger et vérifier.":"Information about personal data, how it is used and retained, and individuals’ rights. To be drafted and reviewed.",
-    "Conditions générales d’utilisation (CGU)":"Terms of use",
-    "Règles d’accès et d’utilisation de la plateforme ALR. À rédiger et vérifier.":"Rules for accessing and using the ALR platform. To be drafted and reviewed.",
-    "Conditions générales de vente (CGV)":"Terms and conditions of sale",
-    "À publier si ALR propose des abonnements ou des services payants.":"To be published if ALR offers subscriptions or paid services.",
-    "Cookies et traceurs":"Cookies and tracking technologies",
-    "Informations et choix relatifs aux cookies et traceurs, selon les technologies réellement utilisées.":"Information and choices about the cookies and tracking technologies actually used.",
-    "Support technique":"Technical support",
-    "Espace destiné aux demandes d’aide et au signalement des problèmes. Le canal de contact sera configuré avant le lancement.":"A place to request help and report problems. The contact channel will be configured before launch.",
-    "Contact":"Contact",
-    "Coordonnées officielles d’ALR à renseigner avant la mise en production.":"ALR’s official contact details must be added before launch.",
-    "Centre d’aide":"Help centre",
-    "Guides et réponses aux questions fréquentes. Les contenus seront ajoutés progressivement.":"Guides and answers to frequently asked questions. Content will be added progressively.",
-    "Important : ces rubriques sont des emplacements de préparation. Les textes juridiques, coordonnées et obligations applicables devront être complétés et vérifiés pour chaque pays avant le lancement commercial.":"Important: these sections are preparation placeholders. Legal texts, contact details and applicable obligations must be completed and reviewed for each country before commercial launch."
-  },
-  de: {
-    "Aide et informations légales":"Hilfe & rechtliche Informationen",
-    "Retrouvez l’assistance et les informations relatives à l’utilisation de la plateforme ALR.":"Hier finden Sie Unterstützung und Informationen zur Nutzung der ALR-Plattform.",
-    "Mentions légales":"Impressum",
-    "Informations sur l’éditeur de la plateforme et l’hébergement. À compléter avant la mise en production.":"Angaben zum Plattformbetreiber und Hosting. Vor dem Start zu ergänzen.",
-    "Politique de confidentialité":"Datenschutzerklärung",
-    "Informations sur les données personnelles, leurs usages, leur durée de conservation et les droits des personnes. À rédiger et vérifier.":"Informationen zu personenbezogenen Daten, ihrer Nutzung und Speicherdauer sowie zu den Rechten der betroffenen Personen. Noch zu erstellen und zu prüfen.",
-    "Conditions générales d’utilisation (CGU)":"Nutzungsbedingungen",
-    "Règles d’accès et d’utilisation de la plateforme ALR. À rédiger et vérifier.":"Regeln für den Zugang und die Nutzung der ALR-Plattform. Noch zu erstellen und zu prüfen.",
-    "Conditions générales de vente (CGV)":"Allgemeine Geschäftsbedingungen",
-    "À publier si ALR propose des abonnements ou des services payants.":"Zu veröffentlichen, wenn ALR Abonnements oder kostenpflichtige Dienste anbietet.",
-    "Cookies et traceurs":"Cookies und Tracking-Technologien",
-    "Informations et choix relatifs aux cookies et traceurs, selon les technologies réellement utilisées.":"Informationen und Auswahlmöglichkeiten zu den tatsächlich verwendeten Cookies und Tracking-Technologien.",
-    "Support technique":"Technischer Support",
-    "Espace destiné aux demandes d’aide et au signalement des problèmes. Le canal de contact sera configuré avant le lancement.":"Bereich für Hilfeanfragen und Fehlermeldungen. Der Kontaktkanal wird vor dem Start eingerichtet.",
-    "Contact":"Kontakt",
-    "Coordonnées officielles d’ALR à renseigner avant la mise en production.":"Die offiziellen Kontaktdaten von ALR müssen vor dem Start ergänzt werden.",
-    "Centre d’aide":"Hilfezentrum",
-    "Guides et réponses aux questions fréquentes. Les contenus seront ajoutés progressivement.":"Anleitungen und Antworten auf häufige Fragen. Inhalte werden schrittweise ergänzt.",
-    "Important : ces rubriques sont des emplacements de préparation. Les textes juridiques, coordonnées et obligations applicables devront être complétés et vérifiés pour chaque pays avant le lancement commercial.":"Wichtig: Diese Bereiche sind Platzhalter zur Vorbereitung. Rechtstexte, Kontaktdaten und geltende Pflichten müssen vor dem kommerziellen Start für jedes Land ergänzt und geprüft werden."
-  },
-  es: {
-    "Aide et informations légales":"Ayuda e información legal",
-    "Retrouvez l’assistance et les informations relatives à l’utilisation de la plateforme ALR.":"Encuentre asistencia e información sobre el uso de la plataforma ALR.",
-    "Mentions légales":"Aviso legal",
-    "Informations sur l’éditeur de la plateforme et l’hébergement. À compléter avant la mise en production.":"Información sobre el responsable de la plataforma y el alojamiento. Debe completarse antes del lanzamiento.",
-    "Politique de confidentialité":"Política de privacidad",
-    "Informations sur les données personnelles, leurs usages, leur durée de conservation et les droits des personnes. À rédiger et vérifier.":"Información sobre los datos personales, su uso y conservación, y los derechos de las personas. Pendiente de redactar y revisar.",
-    "Conditions générales d’utilisation (CGU)":"Condiciones de uso",
-    "Règles d’accès et d’utilisation de la plateforme ALR. À rédiger et vérifier.":"Reglas de acceso y uso de la plataforma ALR. Pendiente de redactar y revisar.",
-    "Conditions générales de vente (CGV)":"Condiciones generales de venta",
-    "À publier si ALR propose des abonnements ou des services payants.":"Se publicarán si ALR ofrece suscripciones o servicios de pago.",
-    "Cookies et traceurs":"Cookies y tecnologías de seguimiento",
-    "Informations et choix relatifs aux cookies et traceurs, selon les technologies réellement utilisées.":"Información y opciones sobre las cookies y tecnologías de seguimiento que se utilicen realmente.",
-    "Support technique":"Soporte técnico",
-    "Espace destiné aux demandes d’aide et au signalement des problèmes. Le canal de contact sera configuré avant le lancement.":"Espacio para solicitar ayuda y comunicar problemas. El canal de contacto se configurará antes del lanzamiento.",
-    "Contact":"Contacto",
-    "Coordonnées officielles d’ALR à renseigner avant la mise en production.":"Los datos oficiales de contacto de ALR se añadirán antes del lanzamiento.",
-    "Centre d’aide":"Centro de ayuda",
-    "Guides et réponses aux questions fréquentes. Les contenus seront ajoutés progressivement.":"Guías y respuestas a preguntas frecuentes. El contenido se añadirá progresivamente.",
-    "Important : ces rubriques sont des emplacements de préparation. Les textes juridiques, coordonnées et obligations applicables devront être complétés et vérifiés pour chaque pays avant le lancement commercial.":"Importante: estas secciones son espacios de preparación. Los textos legales, datos de contacto y obligaciones aplicables deberán completarse y revisarse para cada país antes del lanzamiento comercial."
-  },
-  it: {
-    "Aide et informations légales":"Assistenza e informazioni legali",
-    "Retrouvez l’assistance et les informations relatives à l’utilisation de la plateforme ALR.":"Trova assistenza e informazioni sull’utilizzo della piattaforma ALR.",
-    "Mentions légales":"Note legali",
-    "Informations sur l’éditeur de la plateforme et l’hébergement. À compléter avant la mise en production.":"Informazioni sul gestore della piattaforma e sull’hosting. Da completare prima del lancio.",
-    "Politique de confidentialité":"Informativa sulla privacy",
-    "Informations sur les données personnelles, leurs usages, leur durée de conservation et les droits des personnes. À rédiger et vérifier.":"Informazioni sui dati personali, sul loro utilizzo e periodo di conservazione e sui diritti delle persone. Da redigere e verificare.",
-    "Conditions générales d’utilisation (CGU)":"Condizioni generali di utilizzo",
-    "Règles d’accès et d’utilisation de la plateforme ALR. À rédiger et vérifier.":"Regole di accesso e utilizzo della piattaforma ALR. Da redigere e verificare.",
-    "Conditions générales de vente (CGV)":"Condizioni generali di vendita",
-    "À publier si ALR propose des abonnements ou des services payants.":"Da pubblicare se ALR offre abbonamenti o servizi a pagamento.",
-    "Cookies et traceurs":"Cookie e strumenti di tracciamento",
-    "Informations et choix relatifs aux cookies et traceurs, selon les technologies réellement utilisées.":"Informazioni e preferenze relative ai cookie e agli strumenti di tracciamento effettivamente utilizzati.",
-    "Support technique":"Assistenza tecnica",
-    "Espace destiné aux demandes d’aide et au signalement des problèmes. Le canal de contact sera configuré avant le lancement.":"Spazio per richieste di assistenza e segnalazione di problemi. Il canale di contatto sarà configurato prima del lancio.",
-    "Contact":"Contatti",
-    "Coordonnées officielles d’ALR à renseigner avant la mise en production.":"I recapiti ufficiali di ALR saranno inseriti prima del lancio.",
-    "Centre d’aide":"Centro assistenza",
-    "Guides et réponses aux questions fréquentes. Les contenus seront ajoutés progressivement.":"Guide e risposte alle domande frequenti. I contenuti saranno aggiunti progressivamente.",
-    "Important : ces rubriques sont des emplacements de préparation. Les textes juridiques, coordonnées et obligations applicables devront être complétés et vérifiés pour chaque pays avant le lancement commercial.":"Importante: queste sezioni sono spazi di preparazione. I testi legali, i recapiti e gli obblighi applicabili dovranno essere completati e verificati per ogni Paese prima del lancio commerciale."
-  },
-  pt: {
-    "Aide et informations légales":"Ajuda e informações legais",
-    "Retrouvez l’assistance et les informations relatives à l’utilisation de la plateforme ALR.":"Encontre apoio e informações sobre a utilização da plataforma ALR.",
-    "Mentions légales":"Aviso legal",
-    "Informations sur l’éditeur de la plateforme et l’hébergement. À compléter avant la mise en production.":"Informações sobre o responsável pela plataforma e o alojamento. A completar antes do lançamento.",
-    "Politique de confidentialité":"Política de privacidade",
-    "Informations sur les données personnelles, leurs usages, leur durée de conservation et les droits des personnes. À rédiger et vérifier.":"Informações sobre dados pessoais, a sua utilização e conservação e os direitos das pessoas. Por redigir e verificar.",
-    "Conditions générales d’utilisation (CGU)":"Condições gerais de utilização",
-    "Règles d’accès et d’utilisation de la plateforme ALR. À rédiger et vérifier.":"Regras de acesso e utilização da plataforma ALR. Por redigir e verificar.",
-    "Conditions générales de vente (CGV)":"Condições gerais de venda",
-    "À publier si ALR propose des abonnements ou des services payants.":"A publicar se a ALR disponibilizar subscrições ou serviços pagos.",
-    "Cookies et traceurs":"Cookies e tecnologias de rastreio",
-    "Informations et choix relatifs aux cookies et traceurs, selon les technologies réellement utilisées.":"Informações e opções relativas aos cookies e tecnologias de rastreio efetivamente utilizados.",
-    "Support technique":"Apoio técnico",
-    "Espace destiné aux demandes d’aide et au signalement des problèmes. Le canal de contact sera configuré avant le lancement.":"Espaço para pedidos de ajuda e comunicação de problemas. O canal de contacto será configurado antes do lançamento.",
-    "Contact":"Contacto",
-    "Coordonnées officielles d’ALR à renseigner avant la mise en production.":"Os contactos oficiais da ALR serão adicionados antes do lançamento.",
-    "Centre d’aide":"Centro de ajuda",
-    "Guides et réponses aux questions fréquentes. Les contenus seront ajoutés progressivement.":"Guias e respostas às perguntas frequentes. Os conteúdos serão adicionados gradualmente.",
-    "Important : ces rubriques sont des emplacements de préparation. Les textes juridiques, coordonnées et obligations applicables devront être complétés et vérifiés pour chaque pays avant le lancement commercial.":"Importante: estas secções são espaços de preparação. Os textos legais, contactos e obrigações aplicáveis devem ser completados e verificados para cada país antes do lançamento comercial."
-  }
-};
-
-const translate = (language, value) => helpTranslations[language]?.[value] || extraTranslations[language]?.[value] || translations[language]?.[value] || value;
+const translate = (language, value) => extraTranslations[language]?.[value] || translations[language]?.[value] || value;
 
 function Field({ field, value, onChange, language = 'fr' }) {
   const [key, label, type, required, options] = field;
@@ -572,6 +442,7 @@ export default function App() {
   const [form, setForm] = useState({});
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState("");
+  const [replacementChoices, setReplacementChoices] = useState({});
   const [language, setLanguage] = useState(() => localStorage.getItem("alr-language-v1") || "fr");
   const t = (value) => translate(language, value);
 
@@ -675,6 +546,41 @@ export default function App() {
     }));
     setEditing(null);
     setNotice(editing === "new" ? "Élément ajouté." : "Modifications enregistrées.");
+  };
+
+  const updateAbsenceStatus = (item, status) => {
+    setData((old) => ({
+      ...old,
+      absences: old.absences.map((entry) => entry.id === item.id
+        ? { ...entry, status, reviewedAt: new Date().toISOString() }
+        : entry),
+    }));
+    setNotice(status === "Accepté" ? "Absența a fost aprobată." : "Cererea a fost respinsă.");
+  };
+
+  const assignReplacement = (item) => {
+    const replacement = replacementChoices[item.id];
+    if (!replacement) {
+      setNotice("Alege un angajat disponibil înainte de confirmare.");
+      return;
+    }
+    const matchingSlots = data.schedule.filter((slot) =>
+      slot.date === item.date && String(slot.employee || "").trim().toLowerCase() === String(item.employee || "").trim().toLowerCase()
+    );
+    setData((old) => ({
+      ...old,
+      absences: old.absences.map((entry) => entry.id === item.id
+        ? { ...entry, replacementEmployee: replacement, replacementStatus: "Confirmat", replacementAt: new Date().toISOString() }
+        : entry),
+      schedule: old.schedule.map((slot) =>
+        slot.date === item.date && String(slot.employee || "").trim().toLowerCase() === String(item.employee || "").trim().toLowerCase()
+          ? { ...slot, employee: replacement, replacementFor: item.employee }
+          : slot
+      ),
+    }));
+    setNotice(matchingSlots.length
+      ? `Înlocuitor confirmat: ${replacement}. Programul a fost actualizat.`
+      : `Înlocuitor confirmat: ${replacement}. Adaugă/verifică tura în program.`);
   };
 
   const deleteItem = (item) => {
@@ -942,38 +848,10 @@ export default function App() {
       </aside>
 
       <main className="main">
-        {page !== "dashboard" && !editing && (
-          <button
-            className="module-back-floating"
-            onClick={() => navigateTo("dashboard")}
-            aria-label={t("Retour au tableau de bord")}
-            title={t("Retour au tableau de bord")}
-            style={{
-              position: "fixed",
-              right: "16px",
-              bottom: "calc(84px + env(safe-area-inset-bottom, 0px))",
-              zIndex: 1100,
-              width: "50px",
-              height: "50px",
-              border: "0",
-              borderRadius: "50%",
-              background: "#1769dc",
-              color: "#fff",
-              boxShadow: "0 5px 18px rgba(23, 105, 220, 0.32)",
-              fontSize: "26px",
-              lineHeight: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-            }}
-          >
-            ←
-          </button>
-        )}
         <header className="topbar">
           <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={translate(language, "Ouvrir le menu")} aria-expanded={menuOpen}>☰</button>
           <h2>{t(current[1])}</h2>
+          {page !== "dashboard" && <button className="module-close module-back" onClick={() => navigateTo("dashboard")} aria-label={t("Retour au tableau de bord")} title={t("Retour au tableau de bord")}>←</button>}
           <label className="language-picker" title={t("Language")}>
             <span aria-hidden="true">🌐</span>
             <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("Language")}>
@@ -1019,30 +897,6 @@ export default function App() {
                 <p>{counts.absences} {t("signalement(s) à examiner")} · {counts.stockAlerts} {t("alerte(s) de stock.")}</p>
               </div>
             </>
-          ) : page === "help" ? (
-            <div className="card page-card">
-              <div className="section-heading">
-                <div><h3>{t("Aide et informations légales")}</h3><p>{t("Retrouvez l’assistance et les informations relatives à l’utilisation de la plateforme ALR.")}</p></div>
-              </div>
-              <div className="report-grid">
-                {[
-                  ["Mentions légales", "Informations sur l’éditeur de la plateforme et l’hébergement. À compléter avant la mise en production."],
-                  ["Politique de confidentialité", "Informations sur les données personnelles, leurs usages, leur durée de conservation et les droits des personnes. À rédiger et vérifier."],
-                  ["Conditions générales d’utilisation (CGU)", "Règles d’accès et d’utilisation de la plateforme ALR. À rédiger et vérifier."],
-                  ["Conditions générales de vente (CGV)", "À publier si ALR propose des abonnements ou des services payants."],
-                  ["Cookies et traceurs", "Informations et choix relatifs aux cookies et traceurs, selon les technologies réellement utilisées."],
-                  ["Support technique", "Espace destiné aux demandes d’aide et au signalement des problèmes. Le canal de contact sera configuré avant le lancement."],
-                  ["Contact", "Coordonnées officielles d’ALR à renseigner avant la mise en production."],
-                  ["Centre d’aide", "Guides et réponses aux questions fréquentes. Les contenus seront ajoutés progressivement."]
-                ].map(([title, description]) => (
-                  <article className="report-tile" key={title}>
-                    <strong>{t(title)}</strong>
-                    <p>{t(description)}</p>
-                </article>
-                ))}
-              </div>
-              <p className="vat-note">{t("Important : ces rubriques sont des emplacements de préparation. Les textes juridiques, coordonnées et obligations applicables devront être complétés et vérifiés pour chaque pays avant le lancement commercial.")}</p>
-            </div>
           ) : page === "company" ? (
             <div className="company-profile card">
               <div className="profile-heading">
@@ -1139,6 +993,35 @@ export default function App() {
                           <p>{definition.subtitle(item) || t("Aucune information complémentaire")}</p>
                         </div>
                       </div>
+                      {page === "absences" && (
+                        <div className="absence-workflow">
+                          <div className="absence-status-row">
+                            <span className={`absence-pill ${item.status === "Accepté" ? "approved" : item.status === "Refusé" ? "rejected" : "pending"}`}>{item.status || "À examiner"}</span>
+                            {item.replacementEmployee && <span className="replacement-confirmed">Înlocuitor: {item.replacementEmployee}</span>}
+                          </div>
+                          {item.status === "À examiner" && (
+                            <div className="absence-actions">
+                              <button className="primary-button" onClick={() => updateAbsenceStatus(item, "Accepté")}>Aprobă absența</button>
+                              <button className="danger-button" onClick={() => updateAbsenceStatus(item, "Refusé")}>Respinge</button>
+                            </div>
+                          )}
+                          {item.status === "Accepté" && !item.replacementEmployee && (
+                            <div className="replacement-panel">
+                              <label htmlFor={`replacement-${item.id}`}>Alege înlocuitorul</label>
+                              <select id={`replacement-${item.id}`} value={replacementChoices[item.id] || ""} onChange={(event) => setReplacementChoices((old) => ({ ...old, [item.id]: event.target.value }))}>
+                                <option value="">Selectează un angajat activ...</option>
+                                {data.employees.filter((employee) => employee.status !== "Inactif").map((employee) => {
+                                  const name = [employee.firstName, employee.lastName].filter(Boolean).join(" ");
+                                  return name && name !== item.employee ? <option key={employee.id} value={name}>{name}{employee.location ? ` · ${employee.location}` : ""}</option> : null;
+                                })}
+                              </select>
+                              <button className="primary-button" onClick={() => assignReplacement(item)}>Confirmă înlocuitorul</button>
+                              <small>Verifică disponibilitatea angajatului și programul înainte de confirmare.</small>
+                            </div>
+                          )}
+                          {item.status === "Accepté" && !data.employees.some((employee) => employee.status !== "Inactif" && [employee.firstName, employee.lastName].filter(Boolean).join(" ") !== item.employee) && !item.replacementEmployee && <p className="absence-help">Nu există încă alți angajați activi în lista firmei. Adaugă angajați în modulul Angajați.</p>}
+                        </div>
+                      )}
                       <div className="record-actions">
                         {page === "quotes" && <button className="primary-button" onClick={() => downloadQuotePdf(item)}>PDF</button>}
                         {page === "invoices" && <button className="primary-button" onClick={() => downloadInvoicePdf(item)}>PDF</button>}
